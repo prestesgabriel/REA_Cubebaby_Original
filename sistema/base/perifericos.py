@@ -4,9 +4,10 @@
 # Método: desmonta ROM (base 0), RAM lida (0x800000) e flash de fábrica 0x12000-0x50000 (base 0xC12000); pega os valores
 # carregados por LDR literal e MOVW/MOVT; endereço de periférico direto ou "cela" na RAM (até +0x3C) que guarda a base.
 import os, re, struct, bisect, collections, subprocess, sys
-R = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+R = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))  # raiz (script em firmware-original/sistema/base/)
 W = sys.argv[1] if len(sys.argv) > 1 else '.'
-A = os.path.join(R, 'firmware-original', 'analise')
+A = os.path.join(R, 'firmware-original', 'sistema', 'base')  # pilha-estatica.js e pilha/
+D = os.path.join(R, 'firmware-original', 'decompilacao')
 img = {'rom': (os.path.join(R, 'backup/rom/rom_0x00000-0x70000_passada1.bin'), 0, 0, 0x69000),
        'ram': (os.path.join(R, 'backup/ram-medicao-20261128/ram1_0x800000-0x83F000.bin'), 0x800000, 0, 0x3F000),
        'fl': (os.path.join(R, 'backup/rom-modo-c-studio-20261129-183939/flash_0x00000-0x80000_leitura1.bin'), 0xC12000, 0x12000, 0x3E000)}
@@ -17,7 +18,7 @@ for n, (f, base, ini, tam) in img.items():
     subprocess.run(['llvm-objcopy', '-I', 'binary', '-O', 'elf32-littlearm', '--rename-section', '.data=.text,code', n + '.bin', n + '.o'], cwd=W, check=True)
     with open(os.path.join(W, n + '.dis'), 'w') as o:
         subprocess.run(['llvm-objdump', '-d', '--triple=thumbv7em-none-eabi', n + '.o'], cwd=W, stdout=o, check=True)
-funcs = sorted((int(m.group(1), 16), int(m.group(2))) for m in (re.match(r'//#### FUNC ([0-9a-f]+) size=(\d+)', l) for l in open(os.path.join(A, 'decompilado-v6-nomeado-20261128.c'), errors='replace')) if m)
+funcs = sorted((int(m.group(1), 16), int(m.group(2))) for m in (re.match(r'//#### FUNC ([0-9a-f]+) size=(\d+)', l) for l in open(os.path.join(D, 'decompilado-v6-nomeado-20261128.c'), errors='replace')) if m)
 st = [f[0] for f in funcs]
 def fun(a):
     i = bisect.bisect_right(st, a) - 1

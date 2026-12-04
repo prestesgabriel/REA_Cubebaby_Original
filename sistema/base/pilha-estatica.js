@@ -6,7 +6,7 @@
 // Chamadas: BL (soma o quadro), B/B.W para fora da função (chamada de cauda: não soma), BLX/BX registrador (indireta).
 'use strict';
 const fs = require('fs'), path = require('path');
-const R = path.resolve(__dirname, '..', '..');
+const R = path.resolve(__dirname, '..', '..', '..'); // raiz do projeto (este script fica em firmware-original/sistema/base/)
 const ROM = fs.readFileSync(path.join(R, 'backup', 'rom', 'rom_0x00000-0x70000_passada1.bin'));
 const RAM = fs.readFileSync(path.join(R, 'backup', 'ram-medicao-20261128', 'ram1_0x800000-0x83F000.bin'));
 // PILHA_UP = outro .up (ex.: o firmware.up de um patch, para medir o código novo em 0xC50000+)
@@ -21,7 +21,7 @@ const pc = (x) => { let n = 0; while (x) { n += x & 1; x >>>= 1; } return n; };
 const hex = (x) => '0x' + x.toString(16);
 // funções do decompilado
 const funcs = []; const re = /^\/\/#### FUNC ([0-9a-f]{8}) size=(\d+)/;
-for (const l of fs.readFileSync(path.join(__dirname, 'decompilado-v6-nomeado-20261128.c'), 'utf8').split('\n')) { const m = re.exec(l); if (m) funcs.push([parseInt(m[1], 16), +m[2]]); }
+for (const l of fs.readFileSync(path.join(R, 'firmware-original', 'decompilacao', 'decompilado-v6-nomeado-20261128.c'), 'utf8').split('\n')) { const m = re.exec(l); if (m) funcs.push([parseInt(m[1], 16), +m[2]]); }
 funcs.sort((a, b) => a[0] - b[0]); const inicio = new Set(funcs.map((f) => f[0]));
 const fim = new Map(); for (let i = 0; i < funcs.length; i++) { const [a, s] = funcs[i]; const prox = i + 1 < funcs.length ? funcs[i + 1][0] : a + s; fim.set(a, Math.max(a + Math.max(s, 2), Math.min(prox, a + 0x2000))); }
 const ind = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], 'utf8')) : {};

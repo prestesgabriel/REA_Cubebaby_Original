@@ -5,7 +5,7 @@
 //          (2) par MOVW/MOVT (Thumb-2) que monta um endereço na mesma faixa.
 'use strict';
 const fs = require('fs'), path = require('path');
-const R = path.resolve(__dirname, '..', '..');
+const R = path.resolve(__dirname, '..', '..', '..'); // raiz do projeto (este script fica em firmware-original/sistema/base/)
 const ini = parseInt(process.argv[2], 16), fim = parseInt(process.argv[3], 16), mar = parseInt(process.argv[4] || '0', 16);
 const lo = ini - mar, hi = fim + mar;
 const imgs = [
