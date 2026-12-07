@@ -14,6 +14,7 @@ Engenharia reversa do firmware de fábrica do pedal **Cuvave / M-VAVE Cube Baby*
 | Cadeia de áudio | provada: nó `0x17` = passa-alta → amp → tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite |
 | Amps | os 9 amps reproduzidos em Java (`dsp/amp/AmpRender.java`), iguais ao original amostra por amostra |
 | **IR em C** | `dsp/ir/`: **bit a bit igual** ao código de fábrica rodando num emulador ARM |
+| **Reverb em C** | `dsp/reverb/`: **bit a bit igual** ao código de fábrica (6 combs, pré-atraso, all-pass, tom) |
 | **Delay em C** | `dsp/delay/`: **bit a bit igual** ao código de fábrica, com modulação, feedback, mix e mudança de tempo |
 | Bluetooth | análise estática dos modos e perfis (`sistema/comunicacao/bluetooth.md`) |
 
@@ -21,8 +22,8 @@ Engenharia reversa do firmware de fábrica do pedal **Cuvave / M-VAVE Cube Baby*
 
 Reescrever em C o resto da cadeia, cada bloco na sua pasta, pelo mesmo método do IR e do delay (instruções de máquina → C → teste bit a bit no emulador):
 
-1. **Reverb** (`FUN_00833938`): 6 filtros comb e 2 all-pass em int16.
-2. **Modulação** (`FUN_00833754`): chorus e phaser com tabela de LFO.
+1. **Modulação**: chorus (`FUN_00833754`) e phaser (`FUN_0083343c`), com tabela de LFO.
+2. **Volume e limite** do fim da cadeia (`FUN_00832d24`, `FUN_0083563c`).
 
 Boot, USB, SysEx e Bluetooth ficam como o original, só estudados.
 
@@ -36,7 +37,7 @@ REA_Cubebaby_Original/
 │   ├── amp/             os 9 amps
 │   ├── ir/              gabinete (IR), em C
 │   ├── delay/           delay, em C
-│   ├── reverb/          reverb
+│   ├── reverb/          reverb, em C
 │   └── modulacao/       chorus e phaser
 ├── sistema/
 │   ├── base/            memória, boot, CPU e RAM
@@ -57,7 +58,7 @@ REA_Cubebaby_Original/
 | `dsp/amp/` | `AmpRender.java` (referência, igual ao original amostra por amostra), `AmpSim`, `AmpRun`, `AmpChk`; `relatorios/amps-dados.json` | `amps.md` |
 | `dsp/ir/` | `ir.c`, `ir.h`; em `teste/`, o teste e o **emulador ARM** (`emulador.py`) | `ir.md` |
 | `dsp/delay/` | `delay.c`, `delay.h`, `seno_tab.h` (tabela da ROM); teste em `teste/` | `delay.md` |
-| `dsp/reverb/` | ainda não | `reverb.md` |
+| `dsp/reverb/` | `reverb.c`, `reverb.h`; teste em `teste/` | `reverb.md` |
 | `dsp/modulacao/` | ainda não | `modulacao.md` |
 | `sistema/base/` | `BuildMap3`, `AddRom`, `AddRomFuncs`, `ApplyNames`, `BootChk`, `Crc`, `Crc2`, `Cifra`, `MkRam1`, `RamCmp`, `CycleCount`, `ram-sobras.js`, `pilha-estatica.js`, `perifericos.py` | `memoria-up-boot-e-variantes.md`, `cpu-e-ram.md` |
 | `sistema/comunicacao/` | `UpTool.java`, `usb-descritores.js` | `pedal-usb-sysex.md`, `bluetooth.md` |
@@ -84,6 +85,7 @@ REA_Cubebaby_Original/
 pip install numpy unicorn
 python3 dsp/ir/teste/teste-ir.py
 python3 dsp/delay/teste/teste-delay.py
+python3 dsp/reverb/teste/teste-reverb.py
 ```
 
 Cada afirmação nos docs leva um rótulo: **[VERIFICADO]** (visto por nós), **[RELATO]** (fonte lida, não testada) ou **[SUPOSIÇÃO]**.

@@ -23,8 +23,8 @@ Os registros anteriores a 07/12/2026 vieram do Workspace: neles, `firmware-novo/
 ## Estado em 07/12/2026
 - Decompilação v6 pronta (2.819 funções, 34 nomes validados): `decompilacao/decompilado-v6-nomeado-20261128.c`, ~3 MB, **buscar com Grep, nunca ler inteiro**. Os de `decompilacao/obsoletos/` têm endereços errados.
 - Cadeia de áudio provada: nó `0x17` = passa-alta + amp + tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite (`dsp/dsp.md`).
-- Já bate com o original no PC: amp (referência Java `dsp/amp/AmpRender.java`), **IR e delay em C, bit a bit** contra o código de fábrica rodando num emulador ARM (`dsp/ir/`, `dsp/delay/`; testes em `teste/` de cada pasta; emulador em `dsp/ir/teste/emulador.py`).
-- **Próximo:** reverb (`FUN_00833938`) e modulação (`FUN_00833754`) pelo mesmo método: instruções → C → teste bit a bit no emulador + teste de comportamento.
+- Já bate com o original no PC: amp (referência Java `dsp/amp/AmpRender.java`), **IR, delay e reverb em C, bit a bit** contra o código de fábrica rodando num emulador ARM (`dsp/ir/`, `dsp/delay/`, `dsp/reverb/`; testes em `teste/` de cada pasta; emulador em `dsp/ir/teste/emulador.py`).
+- **Próximo:** modulação (chorus `FUN_00833754`, phaser `FUN_0083343c`) e depois volume e limite (`FUN_00832d24`, `FUN_0083563c`), pelo mesmo método: instruções → C → teste bit a bit no emulador + teste de comportamento.
 - **Documentação ao lado do código (07/12):** cada setor tem o seu `.md`; em `docs/` ficam só o registro de descobertas, o histórico e os precedentes.
 
 ## Onde está cada assunto
@@ -35,7 +35,7 @@ Ler o arquivo do assunto **antes** de mexer nele.
 | `dsp/amp/amps.md` | os 9 amps, pré-ganho, simulador, nomes |
 | `dsp/ir/ir.md` | IR (gabinete) e a reescrita em C |
 | `dsp/delay/delay.md` | delay: como funciona e a reescrita em C |
-| `dsp/reverb/reverb.md` | reverb: parâmetros |
+| `dsp/reverb/reverb.md` | reverb: como funciona e a reescrita em C |
 | `dsp/modulacao/modulacao.md` | modulação (chorus e phaser): parâmetros |
 | `sistema/base/memoria-up-boot-e-variantes.md` | mapa de memória do `.up` A, cadeia de boot, firmwares A/B/C |
 | `sistema/base/cpu-e-ram.md` | CPU e RAM |
