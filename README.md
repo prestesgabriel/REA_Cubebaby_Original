@@ -12,61 +12,79 @@ Engenharia reversa do firmware de fábrica do pedal **Cuvave / M-VAVE Cube Baby*
 | Mapa de memória | flash, 3 blocos de RAM, seção cifrada e ROM; cadeia de boot e CRCs entendidos |
 | Protocolo | USB e SysEx do modo normal, layout dos presets e estado LIVE/PRESET na RAM |
 | Cadeia de áudio | provada: nó `0x17` = passa-alta → amp → tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite |
-| Amps e IR | os 9 amps e o IR de 512 pontos reproduzidos em Java (`dsp/amp/AmpRender.java`), iguais ao original amostra por amostra |
-| Bluetooth | análise estática dos modos e perfis (`docs/bluetooth.md`) |
+| Amps | os 9 amps reproduzidos em Java (`dsp/amp/AmpRender.java`), iguais ao original amostra por amostra |
+| **IR em C** | `dsp/ir/`: **bit a bit igual** ao código de fábrica rodando num emulador ARM |
+| **Delay em C** | `dsp/delay/`: **bit a bit igual** ao código de fábrica, com modulação, feedback, mix e mudança de tempo |
+| Bluetooth | análise estática dos modos e perfis (`sistema/comunicacao/bluetooth.md`) |
 
 ## Próximos passos
 
-Reescrever em C, cada bloco numa pasta `dsp/<bloco>/`, com teste de equivalência contra o original:
+Reescrever em C o resto da cadeia, cada bloco na sua pasta, pelo mesmo método do IR e do delay (instruções de máquina → C → teste bit a bit no emulador):
 
-1. **Delay** (`delay_mod_processar`): linha de até 16.383 amostras (341 ms), feedback e modulação embutida.
-2. **Reverb** (`FUN_00833938`): 6 filtros comb e 2 all-pass em int16.
-3. **Modulação** (`FUN_00833754`): chorus e phaser com tabela de LFO.
+1. **Reverb** (`FUN_00833938`): 6 filtros comb e 2 all-pass em int16.
+2. **Modulação** (`FUN_00833754`): chorus e phaser com tabela de LFO.
 
 Boot, USB, SysEx e Bluetooth ficam como o original, só estudados.
 
 ## Organização
 
+Cada pasta guarda o código **e** a documentação do seu setor do pedal.
+
 ```
 REA_Cubebaby_Original/
-├── decompilacao/     código decompilado e scripts do Ghidra
-├── dsp/
-│   └── amp/          os 9 amps
+├── dsp/                 áudio: dsp.md (estado do DSP e cadeia de áudio)
+│   ├── amp/             os 9 amps
+│   ├── ir/              gabinete (IR), em C
+│   ├── delay/           delay, em C
+│   ├── reverb/          reverb
+│   └── modulacao/       chorus e phaser
 ├── sistema/
-│   ├── base/         memória, boot, CPU e RAM
-│   ├── presets/      banco de presets
-│   └── comunicacao/  USB e arquivos .up
-├── fabrica/          firmwares da fabricante
-├── backup/           dumps do pedal real
-├── docs/             documentação e registro de descobertas
-├── gravacao-teste/   primeiro ciclo de gravação
-└── ferramentas/      verificador da documentação
+│   ├── base/            memória, boot, CPU e RAM
+│   ├── comunicacao/     USB, SysEx, Bluetooth
+│   ├── presets/         presets e estado LIVE/PRESET
+│   └── controles/       footswitches
+├── decompilacao/        código decompilado e scripts do Ghidra
+├── fabrica/             firmwares e software da fabricante
+├── backup/              dumps do pedal real
+├── docs/                registro de descobertas e histórico
+├── gravacao-teste/      primeiro ciclo de gravação
+└── ferramentas/         verificador da documentação
 ```
 
-| Pasta | O que tem |
-|---|---|
-| `decompilacao/` | **`decompilado-v6-nomeado-20261128.c`**, o único decompilado válido (~3 MB, buscar com grep). Scripts do Ghidra: `DecompAll`, `DspReport2`, `ListIns2`, `FuncSig`, `SigCmp`. Subpastas `saidas-texto/`, `uso-unico/`, `rascunhos/` e `obsoletos/` (endereços errados, não usar) |
-| `dsp/amp/` | `AmpRender.java` (referência, igual ao original amostra por amostra), `AmpSim`, `AmpRun`, `AmpChk`. Em `relatorios/`, os dados dos 9 amps (`amps-dados.json`) |
-| `sistema/base/` | Mapa de memória e boot: `BuildMap3`, `AddRom`, `AddRomFuncs`, `ApplyNames`, `BootChk`, `Crc`, `Crc2`, `Cifra`, `MkRam1`. CPU e RAM: `RamCmp`, `CycleCount`, `ram-sobras.js`, `pilha-estatica.js`, `perifericos.py` |
-| `sistema/presets/` | `Dec.java` (banco de presets) e `Log.java` (log do setor `0x72000`) |
-| `sistema/comunicacao/` | `UpTool.java` (setores de amp e IR no `.up`) e `usb-descritores.js` |
-| `fabrica/` | Firmwares A, B e C (`.up`), manual em PDF e `comparacao-abc/` |
-| `backup/` | Flash de 512 KB, ROM, RAM e leituras SysEx do pedal real. **Só leitura** |
-| `docs/` | Um documento por assunto. Em `docs/descobertas/`, o registro datado de cada descoberta |
-| `gravacao-teste/` | Roteiro e arquivos do primeiro ciclo de gravação (28/11/2026) |
-| `ferramentas/` | `checar-docs.js`, que confere o tamanho dos `.md` |
+| Pasta | Código | Documentação |
+|---|---|---|
+| `dsp/` | — | `dsp.md`: estado do DSP, cadeia de áudio |
+| `dsp/amp/` | `AmpRender.java` (referência, igual ao original amostra por amostra), `AmpSim`, `AmpRun`, `AmpChk`; `relatorios/amps-dados.json` | `amps.md` |
+| `dsp/ir/` | `ir.c`, `ir.h`; em `teste/`, o teste e o **emulador ARM** (`emulador.py`) | `ir.md` |
+| `dsp/delay/` | `delay.c`, `delay.h`, `seno_tab.h` (tabela da ROM); teste em `teste/` | `delay.md` |
+| `dsp/reverb/` | ainda não | `reverb.md` |
+| `dsp/modulacao/` | ainda não | `modulacao.md` |
+| `sistema/base/` | `BuildMap3`, `AddRom`, `AddRomFuncs`, `ApplyNames`, `BootChk`, `Crc`, `Crc2`, `Cifra`, `MkRam1`, `RamCmp`, `CycleCount`, `ram-sobras.js`, `pilha-estatica.js`, `perifericos.py` | `memoria-up-boot-e-variantes.md`, `cpu-e-ram.md` |
+| `sistema/comunicacao/` | `UpTool.java`, `usb-descritores.js` | `pedal-usb-sysex.md`, `bluetooth.md` |
+| `sistema/presets/` | `Dec.java`, `Log.java` | `presets.md` |
+| `sistema/controles/` | — | `footswitches.md` |
+| `decompilacao/` | **`decompilado-v6-nomeado-20261128.c`** (único válido, ~3 MB, buscar com grep); scripts `DecompAll`, `DspReport2`, `ListIns2`, `FuncSig`, `SigCmp`; `saidas-texto/`, `uso-unico/`, `rascunhos/`, `obsoletos/` (não usar) | `decompilacao-e-funcoes.md` |
+| `fabrica/` | firmwares A, B e C (`.up`), manual em PDF, `comparacao-abc/` | `software-da-fabricante.md` |
+| `backup/` | flash de 512 KB, ROM, RAM e leituras SysEx do pedal real (**só leitura**) | — |
+| `docs/` | — | `FINDINGS.md` e `descobertas/` (registro datado), `historico/`, `precedentes-e-fatos-menores.md` |
 
 - **O que cada script faz:** [`decompilacao/LEIA-ME.md`](decompilacao/LEIA-ME.md).
-- **Blocos novos** ganham pasta própria quando o primeiro arquivo chegar: `dsp/delay/`, `dsp/reverb/`, `dsp/modulacao/`, `dsp/ir/` e `sistema/controles/`.
 - **Ghidra:** os scripts ficam em várias pastas; passe todas no `-scriptPath`, separadas por `;` (exemplo: `-scriptPath "sistema\base;decompilacao"`). Os caminhos de Ghidra, JDK e `.up` dentro dos scripts são os do PC do autor: ajuste para o seu.
 
 ## Por onde começar
 
-1. [`docs/dsp-amps-ir-efeitos.md`](docs/dsp-amps-ir-efeitos.md): a cadeia de áudio e os parâmetros de cada efeito.
-2. [`docs/memoria-up-boot-e-variantes.md`](docs/memoria-up-boot-e-variantes.md): formato do `.up`, mapa de memória e boot.
-3. [`docs/decompilacao-e-funcoes.md`](docs/decompilacao-e-funcoes.md): como usar o decompilado e as funções já nomeadas.
-4. Outros assuntos em `docs/`: [`pedal-usb-sysex-presets.md`](docs/pedal-usb-sysex-presets.md), [`cpu-e-ram.md`](docs/cpu-e-ram.md), [`bluetooth.md`](docs/bluetooth.md), [`software-da-fabricante.md`](docs/software-da-fabricante.md) e [`precedentes-e-fatos-menores.md`](docs/precedentes-e-fatos-menores.md).
-5. [`docs/FINDINGS.md`](docs/FINDINGS.md): índice de todas as descobertas, com data, fonte e grau de certeza.
+1. [`dsp/dsp.md`](dsp/dsp.md): a cadeia de áudio; depois o `.md` de cada bloco (`dsp/amp/`, `dsp/ir/`, `dsp/delay/`, `dsp/reverb/`, `dsp/modulacao/`).
+2. [`sistema/base/memoria-up-boot-e-variantes.md`](sistema/base/memoria-up-boot-e-variantes.md): formato do `.up`, mapa de memória e boot.
+3. [`decompilacao/decompilacao-e-funcoes.md`](decompilacao/decompilacao-e-funcoes.md): como usar o decompilado e as funções já nomeadas.
+4. [`docs/FINDINGS.md`](docs/FINDINGS.md): índice de todas as descobertas, com data, fonte e grau de certeza.
+
+**Rodar os testes** (Linux, macOS ou WSL; precisa de `gcc`, Python 3, `numpy` e `unicorn`):
+
+```
+pip install numpy unicorn
+python3 dsp/ir/teste/teste-ir.py
+python3 dsp/delay/teste/teste-delay.py
+```
 
 Cada afirmação nos docs leva um rótulo: **[VERIFICADO]** (visto por nós), **[RELATO]** (fonte lida, não testada) ou **[SUPOSIÇÃO]**.
 

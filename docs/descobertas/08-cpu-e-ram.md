@@ -1,6 +1,6 @@
 # 8. CPU e RAM
 
-> Registro de descobertas (parte do [FINDINGS](../../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [cpu-e-ram.md](../../../docs/cpu-e-ram.md).
+> Registro de descobertas (parte do [FINDINGS](../../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [sistema/base/cpu-e-ram.md](../../../sistema/base/cpu-e-ram.md).
 
 - **28/11** · `VERIFICADO (2 leituras) / SUPOSIÇÃO (livre de fato)` · RAM medida 2x no pedal: ~59 KB em trechos parados/constantes, maior 28 KB zerados no fim (0x837FD8-0x83F000); folga de pilha ~9,6 KB (padrão A5); tick de 1 kHz e relógio de 1 MHz; carga de CPU ainda não medida
   - *Fonte:* `backup\ram-medicao-20261128\`, `RamCmp.java`
@@ -70,7 +70,7 @@ ea_workarmedidor4_0x80BD00.bin` (0x80BD80); resultados do medidor (item de 28/1
   - *Fonte:* `ferramentas/cube-twin-ram.ps1` (diag/twin_ram), saídas coladas por Gabriel
   - *Estado / como validar:* corrige o item de 28/11 (seção 13)
 - **01/12** · `VERIFICADO 2x (medido + código)` · **Taxa de áudio = 48 kHz** e **amp de fábrica a 96 kHz interno**: (1) medido 2.496 chamadas em 6,655 s = 375,05 blocos/s; bloco = 0x80 = 128 amostras no código da tarefa "karaoke" → 48.006 amostras/s (44,1 kHz daria 344,5 blocos/s); (2) o código abre o fluxo de áudio com 48000 e 0x80 quadros (FUN_00c245ac → FUN_00c46000/FUN_00c4a128) e os descritores USB dizem 48 kHz. `amp_processar` (0x8328F0) processa 2 subamostras por amostra (a anterior e a média com a atual: pré-filtro, curva e pós-filtro rodam 2x; depois média) = sobreamostragem 2x por interpolação linear → 96 kHz interno
-  - *Fonte:* `cpu-e-ram.md` (medição de 28/11); decompilado v6 FUN_00c245ac, FUN_00c4a128, amp_processar
+  - *Fonte:* `sistema/base/cpu-e-ram.md` (medição de 28/11); decompilado v6 FUN_00c245ac, FUN_00c4a128, amp_processar
   - *Estado / como validar:* fechado; vale para todas as contas que dependiam de "48 kHz = SUPOSIÇÃO" (passa-alta ~20 Hz, ms do delay, velocidade do chorus, Tone do reverb)
 - **01/12** · `VERIFICADO 2x (estático)` · **Custo do Twin leve, antes do teste no pedal:** laço por amostra (0x835BD0-0x835EC6, na RAM) = 199 instruções, ~433 ciclos ponderados (6 vdiv + 1 vsqrt a 14 ciclos, 71 acessos à memória); ×128 + passa-alta de fábrica ≈ 62 mil ciclos ≈ **0,32 ms por bloco a 192 MHz**. Parte fria na flash: `leve_controle` (89 instr. + ts_analogico/ts_preparar/motor_taper/mt_db) 8x por bloco e `leve_knobs` (130 instr.) 1x; mesmo com a flash 8x mais lenta ≈ 0,35 ms. **Total estimado 0,4-0,7 ms de 2,667 ms** (fusível em 2,0/2,6 ms)
   - *Fonte:* `arm-none-eabi-objdump -d` de `motor/leve/obj/twin_leve.elf` e `saidas/motor-leve/obj/firmware.elf`

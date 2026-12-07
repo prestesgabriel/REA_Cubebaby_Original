@@ -1,6 +1,6 @@
 # 7. Cadeia de áudio, DSP, IR e efeitos
 
-> Registro de descobertas (parte do [FINDINGS](../../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [dsp-amps-ir-efeitos.md](../../../docs/dsp-amps-ir-efeitos.md).
+> Registro de descobertas (parte do [FINDINGS](../../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [dsp/dsp.md](../../../dsp/dsp.md).
 
 - **27/11** · `VERIFICADO` · Formato do IR no .up: u32 1 + float ganho + 512 float32, 8 blocos em 0xC69000...0xC70000
   - *Fonte:* `Fl.java` (amostras múltiplas de 2^-15)
@@ -90,3 +90,6 @@
 - **06/12** · `VERIFICADO 2x (dois caminhos de conversão)` · **Áudio DI de Gabriel** (`Clean_Guitar_Riff_320kbps.mp3`, SHA256 `804385b7…`): na verdade MP3 de **128 kbps**, 44,1 kHz, estéreo, e os dois canais são **gravações diferentes** (correlação −0,10). Guardado como duas DIs mono em `firmware-novo/dsp/amp/di/riff-limpo-take1.wav` (L) e `take2.wav` (R), 48 kHz / 24 bits; seco (silêncios a −82 dB)
   - *Fonte:* ffmpeg/soxr e 2º caminho com o resampler swr: correlação 1,000000 e RMS igual ao original (−22,55 / −24,54 dB)
   - *Estado / como validar:* serve para a página A/B; para medição fina, um WAV original seria melhor
+- **07/12** · `VERIFICADO 2x (emulador ARM bit a bit + modelo independente)` · **IR e delay reescritos em C, iguais ao código de fábrica bit a bit.** Método novo: o código original roda num emulador ARM (Unicorn, `dsp/ir/teste/emulador.py`) com a ROM e a RAM do backup e o `.up` A; o C roda no host com as mesmas entradas. IR (`dsp/ir/ir.c`, de `FUN_00833130`/`FUN_0080a66a`): 0 amostras diferentes em 5 casos; o 1º bloco depois de ligar sai sem IR. Delay (`dsp/delay/delay.c`, de `delay_mod_processar` e chamadas): 0 diferenças e linha igual em 4 casos; roda a 24 kHz com linha int16, lê a mesma posição duas vezes (0,45 + 0,45), seno por tabela da ROM (0x5FC50, tabela 0x66148) e, na volta a 48 kHz, a amostra par leva metade do eco (o "anterior" é convertido para inteiro: parece defeito do original, mantido).
+  - *Fonte:* `dsp/ir/teste/teste-ir.py`, `dsp/delay/teste/teste-delay.py`; instruções desmontadas da RAM do backup (`backup/ram-medicao-20261128/ram1_0x800000-0x83F000.bin`)
+  - *Estado / como validar:* rodar os dois testes (precisam de gcc, numpy e unicorn); próximo: reverb e modulação pelo mesmo método

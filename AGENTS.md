@@ -22,25 +22,33 @@ Os registros anteriores a 07/12/2026 vieram do Workspace: neles, `firmware-novo/
 
 ## Estado em 07/12/2026
 - Decompilação v6 pronta (2.819 funções, 34 nomes validados): `decompilacao/decompilado-v6-nomeado-20261128.c`, ~3 MB, **buscar com Grep, nunca ler inteiro**. Os de `decompilacao/obsoletos/` têm endereços errados.
-- Cadeia de áudio provada: nó `0x17` = passa-alta + amp + tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite (`docs/dsp-amps-ir-efeitos.md`).
-- Já bate com o original no PC: amp e IR (referência Java `dsp/amp/AmpRender.java`).
-- **Próximo:** reconstruir o delay e depois o reverb e a modulação a partir do decompilado (`delay_mod_processar`, `FUN_00833938`, `FUN_00833754`), cada um em `dsp/<bloco>/`, com teste de equivalência.
+- Cadeia de áudio provada: nó `0x17` = passa-alta + amp + tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite (`dsp/dsp.md`).
+- Já bate com o original no PC: amp (referência Java `dsp/amp/AmpRender.java`), **IR e delay em C, bit a bit** contra o código de fábrica rodando num emulador ARM (`dsp/ir/`, `dsp/delay/`; testes em `teste/` de cada pasta; emulador em `dsp/ir/teste/emulador.py`).
+- **Próximo:** reverb (`FUN_00833938`) e modulação (`FUN_00833754`) pelo mesmo método: instruções → C → teste bit a bit no emulador + teste de comportamento.
+- **Documentação ao lado do código (07/12):** cada setor tem o seu `.md`; em `docs/` ficam só o registro de descobertas, o histórico e os precedentes.
 
 ## Onde está cada assunto
 Ler o arquivo do assunto **antes** de mexer nele.
 | Arquivo | Assunto |
 |---|---|
-| `docs/memoria-up-boot-e-variantes.md` | mapa de memória do `.up` A, cadeia de boot, firmwares A/B/C |
-| `docs/decompilacao-e-funcoes.md` | decompilação v6, funções e módulos úteis, scripts de análise |
-| `docs/dsp-amps-ir-efeitos.md` | estado do DSP, 9 amps, IR, cadeia de áudio, mod/delay/reverb |
-| `docs/cpu-e-ram.md` | CPU e RAM |
-| `docs/pedal-usb-sysex-presets.md` | hardware, SysEx, presets, estado LIVE/PRESET, bytes de referência |
-| `docs/software-da-fabricante.md` | CubeSuite e software da fabricante |
-| `docs/bluetooth.md` | Bluetooth |
+| `dsp/dsp.md` | estado do DSP (RAM 0x834660), cadeia de áudio e regras gerais dos parâmetros |
+| `dsp/amp/amps.md` | os 9 amps, pré-ganho, simulador, nomes |
+| `dsp/ir/ir.md` | IR (gabinete) e a reescrita em C |
+| `dsp/delay/delay.md` | delay: como funciona e a reescrita em C |
+| `dsp/reverb/reverb.md` | reverb: parâmetros |
+| `dsp/modulacao/modulacao.md` | modulação (chorus e phaser): parâmetros |
+| `sistema/base/memoria-up-boot-e-variantes.md` | mapa de memória do `.up` A, cadeia de boot, firmwares A/B/C |
+| `sistema/base/cpu-e-ram.md` | CPU e RAM |
+| `sistema/comunicacao/pedal-usb-sysex.md` | hardware, pedal no PC, SysEx, bytes de referência, conexões USB |
+| `sistema/comunicacao/bluetooth.md` | Bluetooth |
+| `sistema/presets/presets.md` | presets, preset → DSP, estado LIVE/PRESET |
+| `sistema/controles/footswitches.md` | footswitches |
+| `decompilacao/decompilacao-e-funcoes.md` | decompilação v6, funções e módulos úteis, scripts de análise |
+| `fabrica/software-da-fabricante.md` | CubeSuite e software da fabricante |
 | `docs/precedentes-e-fatos-menores.md` | precedentes e pontos descartados |
 | `docs/FINDINGS.md` | central do registro: rótulos, formato, índice de `docs/descobertas/` |
 | `docs/historico/` | versões antigas (não usar como estado atual) |
-| `README.md` | apresentação do projeto e mapa das pastas por setor do pedal (o antigo `LEIA-ME.md` da raiz foi unido a ele em 07/12) |
+| `README.md` | apresentação do projeto e mapa das pastas |
 
 ## Consultar o Workspace (firmware novo, Studio, ferramentas de gravação)
 Só leitura, sem depender dele: clonar numa pasta temporária fora deste repositório, por exemplo `git clone --depth 1 https://github.com/prestesgabriel/REA_Cubebaby_Workspace "$TMPDIR/ws"`, ler o que precisa e apagar a pasta; ou `gh api repos/prestesgabriel/REA_Cubebaby_Workspace/contents/<caminho>`. Nunca copiar arquivo de lá para cá sem registrar a origem (repositório e commit) no documento que o usa.

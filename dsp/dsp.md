@@ -1,0 +1,20 @@
+# Estado do DSP e cadeia de áudio
+
+> Dividido em 07/12/2026 a partir de `docs/dsp-amps-ir-efeitos.md` (cada bloco ao lado do seu código). Antes: parte do `CLAUDE.md` movida em 29/11 (original em `backup\docs\pre-reorganizacao-20261129\CLAUDE.md`).
+Detalhes de cada bloco: `dsp/amp/amps.md`, `dsp/ir/ir.md`, `dsp/delay/delay.md`, `dsp/reverb/reverb.md`, `dsp/modulacao/modulacao.md`.
+
+## Estado do DSP (RAM 0x834660 = base da "memória 4"; 0xF6C bytes)
+0x10..0x63B = bloco do amp (0x10 liga amp; 0x11 ganho 0-7) | 0x63C modulação | 0x694 delay (0x696 u16 tamanho; 0x698 feedback; 0x6DC mix) | 0x6E0 reverb | 0x764 cab/IR (flag; 0x768 distance + 512 amostras = 2052 B, até 0xF6B) | 0xF6C volume.
+
+## Cadeia de áudio
+Fonte: decompilado v6 + instruções de máquina (`decompilacao\saidas-texto\ins-cadeia-audio-20261128.txt`, `ins-cab-ir-20261128.txt`, script `ListIns2.java`). Os dois métodos concordam.
+- [VERIFICADO] `FUN_00c49934` registra 2 funções de processamento num nó de áudio (campo +0x28) conforme o tipo do nó (byte alto de +8): **0x17 → 0x809E81 → `FUN_00832c10` (amp)**; **0x13 → 0x809E71 → `FUN_00832d24` (efeitos)**. Ambos recebem blocos int32 (Q31), convertem ×2^-31 para float e devolvem Q31 saturado. [VERIFICADO 2x, 01/12] o nó 0x17 (amp, núcleo 0) roda antes do 0x13 (efeitos, núcleo 1), no mesmo buffer (código + lista na RAM; `descobertas/07`).
+- [VERIFICADO] Nó 0x17 (`FUN_00832c10`, estado 0x834660): modo 1 = reinicia flags dos blocos (0x10, 0x63C, 0x694, 0x6E0, 0x764) e cala; **modo 2 = normal**: passa-alta fixo `FUN_00832b80` (b0=b2=0,9980581, b1=-1,996116, a1=-1,996112, a2=0,9961202; ~20 Hz a 48 kHz) → `amp_processar`; modo 3/4 = afinador (cala a saída).
+- [VERIFICADO] `amp_processar` por amostra: subamostras {anterior, média(anterior, atual)}; pré-ganho com rampa de 0,002/amostra até +0x0C[ganho]×+0x118; para cada subamostra: 10 biquads (+0x50) → curva (+0x11C; x≤0 usa o espelho; índice trunc(|x|·256), >254 = ponto 255) → ×(+0x2C[ganho]) → 10 biquads (+0x51C) → ×(+0x5E4); depois **média das 2 subamostras → 2 biquads (+0x5E8) → 2 biquads do TONE** (RAM 0x8173C8, copiados por `preset_aplicar_no_dsp` da tabela 0xC488C0+(15-tone)×0x38) → saída×(+0x620) + entrada×(+0x624) → clipper (limiar +0x628; K=0,9999; ×0,6) → nível automático (=1,0 com +0x4C=0). Ou seja: **o tone é um par de biquads depois do amp, na taxa base**; os filtros +0x5E8 rodam na taxa base (não 2x).
+- [VERIFICADO] Nó 0x13 (`FUN_00832d24`): volume com rampa de 0,025 por bloco (0x8174B8 → alvo 0x8355CC); **ordem: `FUN_00833864` (modulação, estado+0x63C) → `delay_mod_processar` (+0x694) → `FUN_00833938` (reverb, +0x6E0) → `FUN_00833130` (cab/IR, +0x764) → ×volume → limite ±0,9999 (`FUN_0083563c`)**. O cab fica DEPOIS do reverb.
+- [VERIFICADO] Cab/IR (`FUN_00833130`): convolução direta de 512 pontos (`FUN_0080a66a`, y[n]=Σh[k]x[n-k], 8 saídas por vez) com as amostras em estado+0x76C; saída × **(1 − ganho)** (ganho = float +4 do bloco de IR, 0,69-0,78 nos de fábrica; o CubeSuite chama de "Distance"). Flag 0 = desligado (passa direto).
+- Simulador no editor (aba **Ouvir**): `studio\simulador.js` (amp → tone → cab → volume; sem mod/delay/reverb). [VERIFICADO 2x] igual, amostra por amostra (diferença 0), à referência independente `dsp\amp\AmpRender.java` em 9 casos (todos os amps, vários ganhos/tones/cabs/níveis), em 2 rodadas (`teste-simulador.js`); nenhuma etapa de filtro zerada nos 9 amps. Limite: as duas implementações vêm da mesma leitura das instruções; a fidelidade ao som real só se confirma ouvindo o pedal. Nível de entrada do conversor (quanto vale 1,0 em volts) desconhecido.
+
+## Parâmetros dos efeitos: regras gerais
+- [VERIFICADO no código] `preset_aplicar_no_dsp` só reescreve um parâmetro do DSP quando o campo do preset/LIVE MUDA (compara com o cache em 0x80CB14). Logo, um valor interno escrito na RAM fica até: mexer no knob daquele efeito, trocar de preset, ligar/desligar a seção, ou desligar o pedal. **Não há onde salvar** (as tabelas ficam na área de código; o SysEx não grava lá): seria só temporário.
+- Não há onde salvar esses parâmetros no firmware atual (tabelas na área de código).
