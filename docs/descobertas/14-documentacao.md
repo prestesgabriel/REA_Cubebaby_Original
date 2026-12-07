@@ -77,3 +77,7 @@
   - *Estado / como validar:* pronto offline no `1.0.4` e no Studio; falta build ARM, suíte completa e teste no pedal
 
 - **2026-12-05, renomeação dos nomes internos** [VERIFICADO: testes rápidos e do navegador]: a pedido de Gabriel, `versoes/twin10N`, `saidas/twin-10N`, `dsp/amp/twin10N.h` e `testes/teste-twin-10N.js` viraram `cubebaby_plus_10N` (e `teste-cubebaby_plus_10N.js`); referências em código e docs atualizadas. Ficaram `perfil_twin.c` (perfil do amp Twin), os protótipos `twin_leve`/`twin_ram` e a marca de RAM T102 (muda o binário). Os `saidas/*/firmware.up` não foram refeitos. Validar: `rodar-todos.js --rapido`; compilar ARM só no PC de Gabriel.
+
+- **2026-12-07, origem deste repositório** [VERIFICADO]: criado por Gabriel como `REA_Cubebaby_Original` para a decompilação e a reescrita do firmware de fábrica; recebeu de `REA_Cubebaby_Workspace` (commit `93d9719`, tag `pre-divisao`) a pasta `firmware-original/` (agora na raiz, com histórico), os documentos de estado, `docs/descobertas/` e `backup/` (sem o backup de 01/12 da 1.0.1). É independente do Workspace: nada daqui lê arquivos de lá. Os registros anteriores vieram de lá e citam `firmware-novo/`, `studio/` e `ferramentas/`, que são do Workspace.
+  - *Fonte:* `git log`; `AGENTS.md`
+  - *Estado / como validar:* decisão de Gabriel de 07/12/2026
