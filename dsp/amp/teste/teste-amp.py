@@ -13,7 +13,7 @@ from emulador import Pedal, LIVRE, UP as UP_ARQ
 
 TMP = tempfile.mkdtemp(); lib = os.path.join(TMP, 'libamp.so')
 subprocess.run(['gcc', '-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-ffp-contract=off', '-shared', '-fPIC',
-                os.path.join(DIR, 'amp.c'), '-o', lib, '-lm'], check=True)
+                os.path.join(DIR, 'amp.c'), *[os.path.join(DIR, '..', 'afinador', f) for f in ('afinador.c', 'fft16.c')], '-o', lib, '-lm'], check=True)
 C = ctypes.CDLL(lib)
 class Bloco(ctypes.Structure): _fields_ = [('b', ctypes.c_ubyte * 0x62C)]
 class Est(ctypes.Structure):
@@ -23,7 +23,8 @@ class Est(ctypes.Structure):
                 ('tone_est', ctypes.c_float * 8), ('detector', ctypes.c_float * 4)]
 class Hpf(ctypes.Structure): _fields_ = [('st', ctypes.c_float * 4)]
 C.no17_processar.argtypes = [ctypes.c_void_p, ctypes.POINTER(Bloco), ctypes.POINTER(Est), ctypes.POINTER(Hpf),
-                             ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_int32), ctypes.c_int]
+                             ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_int32), ctypes.c_int,
+                             ctypes.c_void_p, ctypes.c_void_p]
 C.amp_processar.argtypes = [ctypes.POINTER(Bloco), ctypes.POINTER(Est), ctypes.POINTER(ctypes.c_float), ctypes.c_int]
 
 EST = 0x834660
@@ -61,7 +62,7 @@ def rodar(amp, ganho, tone, entrada, mudancas=(), lim=None, n=128):
         pd.escrever(LIVRE + 0x4000, x.tobytes()); pd.chamar(0x832C10, LIVRE + 0x4000, n)
         so[k * n:(k + 1) * n] = np.frombuffer(pd.ler(LIVRE + 0x4000, 4 * n), '<i4')
         bc = (ctypes.c_int32 * n)(*x.tolist())
-        C.no17_processar(estado, ctypes.byref(a), ctypes.byref(e), ctypes.byref(h), ctypes.byref(vol), bc, n)
+        C.no17_processar(estado, ctypes.byref(a), ctypes.byref(e), ctypes.byref(h), ctypes.byref(vol), bc, n, None, None)
         sc[k * n:(k + 1) * n] = np.frombuffer(bc, '<i4')
     est_igual = pd.ler(0x81738C, 4) == struct.pack('<f', e.pre) and pd.ler(0x817390, 4) == struct.pack('<f', e.nivel) \
         and pd.ler(0x817400, 160) == bytes(e.filtro_ent)
@@ -105,7 +106,7 @@ for amp, g, tn in ((0, 7, 7), (3, 5, 0), (5, 7, 15), (8, 2, 7)):
     q = np.clip(np.round(x.astype(np.float64) * 2 ** 31), -2 ** 31, 2 ** 31 - 1).astype('<i4'); sc = []
     for k in range(len(q) // 128):
         bc = (ctypes.c_int32 * 128)(*q[k * 128:(k + 1) * 128].tolist())
-        C.no17_processar(estado, ctypes.byref(a), ctypes.byref(e), ctypes.byref(h), ctypes.byref(vol), bc, 128); sc.append(np.frombuffer(bc, '<i4'))
+        C.no17_processar(estado, ctypes.byref(a), ctypes.byref(e), ctypes.byref(h), ctypes.byref(vol), bc, 128, None, None); sc.append(np.frombuffer(bc, '<i4'))
     sc = np.concatenate(sc).astype(np.float64) / 2 ** 31
     d = sc - ref; rms_ref = float(np.sqrt(np.mean(ref ** 2))); rms_err = float(np.sqrt(np.mean(d ** 2)))
     corr = float(np.corrcoef(sc, ref)[0, 1])

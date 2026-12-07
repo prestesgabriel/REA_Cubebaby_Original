@@ -26,12 +26,12 @@ O nó 0x13 junta tudo o que vem depois do amp: modulação, delay, reverb e IR, 
    3. multiplica pelo volume;
    4. **limita em ±0,9999** (`FUN_0083563c`);
    5. converte de volta para Q31.
-3. **Modo afinador (4):** converte, passa pelo passa-alta do amp (`FUN_00832b80`), chama a análise do afinador (`0x833dc4`, com estado + 4) e **zera a saída**.
+3. **Modo afinador (4):** converte, passa pelo passa-alta do amp (`FUN_00832b80`), faz a captura do afinador (`0x833dc4`, com estado + 4) e **zera a saída** (ver `../afinador/afinador.md`).
 4. Outros modos: não mexe no buffer.
 
 ## Limites da reescrita
 
-- O **modo afinador** não está reescrito: a análise (`0x833dc4`) ainda é só do original.
+- O modo afinador usa o C de `../afinador/` (desde 07/12); o teste dele está em `../afinador/teste/`.
 - Os blocos em C usam cada um a sua cópia do buffer decimado; no original, delay e reverb usam o mesmo (0x819388). Como cada um escreve antes de ler, o resultado é igual.
 
 ## Reescrita em C (07/12/2026)

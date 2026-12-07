@@ -53,7 +53,7 @@ Começa em **0x834660** (a base da "memória 4" do SysEx), com 0xF6C bytes:
 |---|---|
 | 1 | reinicia as flags dos blocos (0x10, 0x63C, 0x694, 0x6E0, 0x764) e cala |
 | **2** | **normal**: passa-alta fixo `FUN_00832b80` → `amp_processar` |
-| 3 / 4 | afinador (cala a saída) |
+| 3 / 4 | afinador (cala a saída; ver `afinador/afinador.md`) |
 
 Passa-alta fixo: b0 = b2 = 0,9980581; b1 = −1,996116; a1 = −1,996112; a2 = 0,9961202 (~20 Hz a 48 kHz).
 

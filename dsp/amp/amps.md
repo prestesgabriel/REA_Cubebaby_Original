@@ -94,7 +94,7 @@ A reescrita repete todas, para ficar idêntica.
 ## Reescrita em C (07/12/2026)
 
 - `no17_processar()` (nó inteiro) e `amp_processar()` (só o amp, em float) usam o mesmo bloco de 0x62C bytes do DSP (estado + 0x10); `amp_definir_tone()` copia o Tone da tabela de fábrica. Compilar com `-ffp-contract=off`.
-- **Não reescrito:** o aviso ao sistema no modo 1 (`0x832BE0`) e a iniciação do afinador no modo 3 (`0xC13D7C`).
+- **Não reescrito:** o aviso ao sistema nos modos 1 e 3 (`0x832BE0`). A iniciação do afinador no modo 3 (`0xC13D7C`) usa o C de `../afinador/` (07/12).
 
 | Teste | Resultado |
 |---|---|

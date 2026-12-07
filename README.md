@@ -18,14 +18,15 @@ Engenharia reversa do firmware de fábrica do pedal **Cuvave / M-VAVE Cube Baby*
 | **Nó de efeitos inteiro em C** | `dsp/saida/`: modulação → delay → reverb → IR → volume → limite, **bit a bit igual** ao original |
 | **Reverb em C** | `dsp/reverb/`: **bit a bit igual** ao código de fábrica (6 combs, pré-atraso, all-pass, tom) |
 | **Delay em C** | `dsp/delay/`: **bit a bit igual** ao código de fábrica, com modulação, feedback, mix e mudança de tempo |
+| **Afinador em C** | `dsp/afinador/`: captura a 3 kHz, FFT de 512 pontos, picos e harmônicos, escolha da nota, **bit a bit igual** ao original |
 | Bluetooth | análise estática dos modos e perfis (`sistema/comunicacao/bluetooth.md`) |
 
 ## Próximos passos
 
-**A cadeia de áudio inteira já está em C**, do passa-alta da entrada ao limitador da saída. Pelo mesmo método, falta:
+**A cadeia de áudio inteira e o afinador já estão em C**, do passa-alta da entrada ao limitador da saída. Pelo mesmo método, falta:
 
-1. **Afinador** (iniciação `0xC13D7C` e análise `0x833dc4`).
-2. Juntar os dois nós num programa que processe um arquivo de áudio do começo ao fim (para ouvir no PC).
+1. Juntar os dois nós num programa que processe um arquivo de áudio do começo ao fim (para ouvir no PC).
+2. Planejar a reescrita dos módulos de `sistema/`.
 
 Boot, USB, SysEx e Bluetooth ficam como o original, só estudados.
 
@@ -41,7 +42,8 @@ REA_Cubebaby_Original/
 │   ├── delay/           delay, em C
 │   ├── reverb/          reverb, em C
 │   ├── modulacao/       6 tipos de modulação, em C
-│   └── saida/           nó de efeitos inteiro (volume e limite), em C
+│   ├── saida/           nó de efeitos inteiro (volume e limite), em C
+│   └── afinador/        afinador, em C
 ├── sistema/
 │   ├── base/            memória, boot, CPU e RAM
 │   ├── comunicacao/     USB, SysEx, Bluetooth
@@ -64,6 +66,7 @@ REA_Cubebaby_Original/
 | `dsp/reverb/` | `reverb.c`, `reverb.h`; teste em `teste/` | `reverb.md` |
 | `dsp/modulacao/` | `modulacao.c`, `modulacao.h`, `seno_tab.h`; teste em `teste/` | `modulacao.md` |
 | `dsp/saida/` | `saida.c`, `saida.h` (usa os 4 blocos); teste em `teste/` | `saida.md` |
+| `dsp/afinador/` | `afinador.c`, `afinador.h`, `afinador_tab.h`, `fft16.c` (gerado da ROM por `teste/gerar-fft16.py`), `seno_tab.h`; teste em `teste/` | `afinador.md` |
 | `sistema/base/` | `BuildMap3`, `AddRom`, `AddRomFuncs`, `ApplyNames`, `BootChk`, `Crc`, `Crc2`, `Cifra`, `MkRam1`, `RamCmp`, `CycleCount`, `ram-sobras.js`, `pilha-estatica.js`, `perifericos.py` | `memoria-up-boot-e-variantes.md`, `cpu-e-ram.md` |
 | `sistema/comunicacao/` | `UpTool.java`, `usb-descritores.js` | `pedal-usb-sysex.md`, `bluetooth.md` |
 | `sistema/presets/` | `Dec.java`, `Log.java` | `presets.md` |
@@ -78,7 +81,7 @@ REA_Cubebaby_Original/
 
 ## Por onde começar
 
-1. [`dsp/dsp.md`](dsp/dsp.md): a cadeia de áudio; depois o `.md` de cada bloco (`dsp/amp/`, `dsp/modulacao/`, `dsp/delay/`, `dsp/reverb/`, `dsp/ir/`, `dsp/saida/`).
+1. [`dsp/dsp.md`](dsp/dsp.md): a cadeia de áudio; depois o `.md` de cada bloco (`dsp/amp/`, `dsp/modulacao/`, `dsp/delay/`, `dsp/reverb/`, `dsp/ir/`, `dsp/saida/`, `dsp/afinador/`).
 2. [`sistema/base/memoria-up-boot-e-variantes.md`](sistema/base/memoria-up-boot-e-variantes.md): formato do `.up`, mapa de memória e boot.
 3. [`decompilacao/decompilacao-e-funcoes.md`](decompilacao/decompilacao-e-funcoes.md): como usar o decompilado e as funções já nomeadas.
 4. [`docs/FINDINGS.md`](docs/FINDINGS.md): índice de todas as descobertas, com data, fonte e grau de certeza.
@@ -93,6 +96,7 @@ python3 dsp/delay/teste/teste-delay.py
 python3 dsp/reverb/teste/teste-reverb.py
 python3 dsp/modulacao/teste/teste-modulacao.py
 python3 dsp/saida/teste/teste-saida.py
+python3 dsp/afinador/teste/teste-afinador.py
 ```
 
 Cada afirmação nos docs leva um rótulo: **[VERIFICADO]** (visto por nós), **[RELATO]** (fonte lida, não testada) ou **[SUPOSIÇÃO]**.

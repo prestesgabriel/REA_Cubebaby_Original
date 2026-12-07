@@ -188,7 +188,8 @@ void amp_processar(amp_bloco_t *a, amp_est_t *e, float *buf, int n)
     }
 }
 
-void no17_processar(unsigned char *estado, amp_bloco_t *a, amp_est_t *e, amp_hpf_t *h, float *volume_saida, int32_t *buf, int n)
+void no17_processar(unsigned char *estado, amp_bloco_t *a, amp_est_t *e, amp_hpf_t *h, float *volume_saida, int32_t *buf, int n,
+                    afinador_t *af, const float *cordas)
 {
     unsigned char modo = estado[0];
     if (modo == 1) {                         /* reinicia: cala, zera o volume da saída e religa os blocos */
@@ -200,7 +201,8 @@ void no17_processar(unsigned char *estado, amp_bloco_t *a, amp_est_t *e, amp_hpf
         for (int i = 0; i < n; i++) buf[i] = 0;
         return;
     }
-    if (modo == 3) {                         /* afinador: a iniciação dele (0xC13D7C) não está reescrita; cala e passa ao modo 4 */
+    if (modo == 3) {                         /* afinador: inicia (0xC13D7C), avisa o sistema (0x832BE0, não reescrito), passa ao modo 4 e cala */
+        afinador_iniciar(af, estado + 4, cordas);
         estado[0] = 4;
         for (int i = 0; i < n; i++) buf[i] = 0;
         return;

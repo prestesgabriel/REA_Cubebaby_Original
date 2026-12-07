@@ -8,6 +8,7 @@
 #include "../delay/delay.h"
 #include "../reverb/reverb.h"
 #include "../ir/ir.h"
+#include "../afinador/afinador.h"
 
 typedef struct {
     unsigned char *modo;            /* 0x834660 (estado + 0): 2 = normal; 4 = afinador (ver saida.md); outros = nada */
@@ -17,6 +18,8 @@ typedef struct {
     delay_param_t *delay; delay_est_t *delay_est;    /* estado + 0x694 */
     reverb_param_t *rev; reverb_est_t *rev_est;      /* estado + 0x6E0 */
     ir_t *ir;                                        /* estado + 0x764 */
+    afinador_t *af;                                  /* 0x8194A0: memória do afinador (modo 4) */
+    float *hpf;                                      /* 0x8174A8: estado do passa-alta, o mesmo do nó 0x17 (amp_hpf_t) */
 } no13_t;
 
 /* Processa n amostras Q31 no lugar (n = 128 no pedal). */

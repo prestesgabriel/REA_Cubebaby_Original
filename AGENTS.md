@@ -23,8 +23,8 @@ Os registros anteriores a 07/12/2026 vieram do Workspace: neles, `firmware-novo/
 ## Estado em 07/12/2026
 - Decompilação v6 pronta (2.819 funções, 34 nomes validados): `decompilacao/decompilado-v6-nomeado-20261128.c`, ~3 MB, **buscar com Grep, nunca ler inteiro**. Os de `decompilacao/obsoletos/` têm endereços errados.
 - Cadeia de áudio provada: nó `0x17` = passa-alta + amp + tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite (`dsp/dsp.md`).
-- Já bate com o original no PC: **amp (nó 0x17 inteiro), modulação (6 tipos), delay, reverb, IR e o nó de efeitos inteiro (volume e limite) em C, bit a bit** contra o código de fábrica rodando num emulador ARM (`dsp/amp/`, `dsp/modulacao/`, `dsp/delay/`, `dsp/reverb/`, `dsp/ir/`, `dsp/saida/`; testes em `teste/` de cada pasta; emulador em `dsp/ir/teste/emulador.py`).
-- **Próximo:** afinador (`0xC13D7C` e `0x833dc4`) e um programa que rode os dois nós sobre um arquivo de áudio, pelo mesmo método: instruções → C → teste bit a bit no emulador + teste de comportamento.
+- Já bate com o original no PC: **amp (nó 0x17 inteiro), modulação (6 tipos), delay, reverb, IR, o nó de efeitos inteiro (volume e limite) e o afinador em C, bit a bit** contra o código de fábrica rodando num emulador ARM (`dsp/amp/`, `dsp/modulacao/`, `dsp/delay/`, `dsp/reverb/`, `dsp/ir/`, `dsp/saida/`, `dsp/afinador/`; testes em `teste/` de cada pasta; emulador em `dsp/ir/teste/emulador.py`).
+- **Próximo:** um programa que rode os dois nós sobre um arquivo de áudio, e o plano da reescrita em C dos módulos de `sistema/` (a combinar com Gabriel), pelo mesmo método: instruções → C → teste bit a bit no emulador + teste de comportamento.
 - **Documentação ao lado do código (07/12):** cada setor tem o seu `.md`; em `docs/` ficam só o registro de descobertas, o histórico e os precedentes.
 
 ## Onde está cada assunto
@@ -38,6 +38,7 @@ Ler o arquivo do assunto **antes** de mexer nele.
 | `dsp/reverb/reverb.md` | reverb: como funciona e a reescrita em C |
 | `dsp/modulacao/modulacao.md` | modulação: os 6 tipos (4 escondidos), parâmetros e a reescrita em C |
 | `dsp/saida/saida.md` | nó de efeitos inteiro: volume, limite e a reescrita em C |
+| `dsp/afinador/afinador.md` | afinador: captura, FFT, picos, nota e a reescrita em C |
 | `sistema/base/memoria-up-boot-e-variantes.md` | mapa de memória do `.up` A, cadeia de boot, firmwares A/B/C |
 | `sistema/base/cpu-e-ram.md` | CPU e RAM |
 | `sistema/comunicacao/pedal-usb-sysex.md` | hardware, pedal no PC, SysEx, bytes de referência, conexões USB |

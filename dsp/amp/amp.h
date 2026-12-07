@@ -5,6 +5,7 @@
 #ifndef CUBE_AMP_H
 #define CUBE_AMP_H
 #include <stdint.h>
+#include "../afinador/afinador.h"
 
 #define AMP_BLOCO 0x62C             /* estado + 0x10 .. + 0x63B: +0 estado, +1 ganho 0-7, +2.. = bytes 2.. do setor do amp */
 
@@ -35,7 +36,9 @@ void amp_definir_tone(amp_est_t *e, const float tabela[16][14], int tone);
 void amp_processar(amp_bloco_t *a, amp_est_t *e, float *buf, int n);
 
 /* Nó 0x17 inteiro (FUN_00832c10): Q31 no lugar. modo = estado + 0 (0x834660); volume_saida = 0x8174B8 (nó 0x13);
- * flags = ponteiro para estado + 0 (para reiniciar os blocos +0x10, +0x63C, +0x694, +0x6E0, +0x764 no modo 1). */
-void no17_processar(unsigned char *estado, amp_bloco_t *a, amp_est_t *e, amp_hpf_t *h, float *volume_saida, int32_t *buf, int n);
+ * flags = ponteiro para estado + 0 (para reiniciar os blocos +0x10, +0x63C, +0x694, +0x6E0, +0x764 no modo 1).
+ * af e cordas: memória do afinador e tabela de cordas (o original lê o ponteiro em estado + 8), usados no modo 3. */
+void no17_processar(unsigned char *estado, amp_bloco_t *a, amp_est_t *e, amp_hpf_t *h, float *volume_saida, int32_t *buf, int n,
+                    afinador_t *af, const float *cordas);
 
 #endif

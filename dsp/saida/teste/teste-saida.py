@@ -14,6 +14,7 @@ from emulador import Pedal, LIVRE
 lib = os.path.join(tempfile.mkdtemp(), 'libsaida.so')
 subprocess.run(['gcc', '-O2', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-ffp-contract=off', '-shared', '-fPIC',
                 os.path.join(DIR, 'saida.c'), *[os.path.join(DSP, d, d.replace('modulacao', 'modulacao') + '.c') for d in ('modulacao', 'delay', 'reverb', 'ir')],
+                *[os.path.join(DSP, 'afinador', f) for f in ('afinador.c', 'fft16.c')],
                 '-o', lib, '-lm'], check=True)
 C = ctypes.CDLL(lib)
 EST = 0x834660
@@ -22,7 +23,8 @@ OFF = {'mod': (0x63C, 0x58), 'delay': (0x694, 0x4C), 'rev': (0x6E0, 0x84), 'ir':
 class No13(ctypes.Structure):
     _fields_ = [('modo', ctypes.c_void_p), ('volume', ctypes.c_float), ('volume_alvo', ctypes.c_float),
                 ('mod', ctypes.c_void_p), ('mod_est', ctypes.c_void_p), ('delay', ctypes.c_void_p), ('delay_est', ctypes.c_void_p),
-                ('rev', ctypes.c_void_p), ('rev_est', ctypes.c_void_p), ('ir', ctypes.c_void_p)]
+                ('rev', ctypes.c_void_p), ('rev_est', ctypes.c_void_p), ('ir', ctypes.c_void_p),
+                ('af', ctypes.c_void_p), ('hpf', ctypes.c_void_p)]
 C.no13_processar.argtypes = [ctypes.POINTER(No13), ctypes.POINTER(ctypes.c_int32), ctypes.c_int]
 TAM_IR = 1 + 3 + 4 + 2048 + 4096 + 4      # ir_t: estado, ganho, ir[512], hist[1024], pos
 
