@@ -29,5 +29,5 @@
 ### Gravação de flash e configuração pelo app
 - [VERIFICADO] Os envoltórios de gravação do app (`FUN_00c2023c`, `FUN_00c202c0`, `FUN_00c23818`) só gravam se `endereço >= constante` (piso de endereço), ou seja, o app normal grava só na parte de dados, não na de código. Há um bloco de configuração validado por **CRC-16 com semente 0x9527** (`FUN_00c20024`) e marca `0x534C` em +0xFE (`FUN_00c23b80`), e outro com marcas `0xAA55`/`0xBB` e `0xA5` (config salva, `FUN_00c202c0`, `FUN_00c2ac50`).
 
-### Scripts de análise (por setor desde 04/12: `dsp\amp\`, `sistema\base\`, `sistema\presets\`, `sistema\comunicacao\` e `decompilacao\`; índice em `LEIA-ME.md`)
+### Scripts de análise (por setor desde 04/12: `dsp\amp\`, `sistema\base\`, `sistema\presets\`, `sistema\comunicacao\` e `decompilacao\`; índice em `decompilacao/LEIA-ME.md`)
 `Dec.java` (decodifica o banco de presets), `Log.java` (linha do tempo do log no setor 0x72000), `DspReport2.java`, `BuildMap.java`/`BuildMap2.java`/`BuildMap3.java` (mapas de memória), `AmpChk.java`/`AmpRun.java`/`AmpSim.java`/`AmpRender.java` (amps), `Crc.java`/`Crc2.java`, `BootChk.java`, `Cifra.java`/`MkRam1.java`, `RamCmp.java`, `CycleCount.java`, `FuncSig.java`/`SigCmp.java`, `ListIns2.java`.

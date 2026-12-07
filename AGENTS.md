@@ -40,7 +40,7 @@ Ler o arquivo do assunto **antes** de mexer nele.
 | `docs/precedentes-e-fatos-menores.md` | precedentes e pontos descartados |
 | `docs/FINDINGS.md` | central do registro: rótulos, formato, índice de `docs/descobertas/` |
 | `docs/historico/` | versões antigas (não usar como estado atual) |
-| `LEIA-ME.md` | mapa das pastas por setor do pedal |
+| `README.md` | apresentação do projeto e mapa das pastas por setor do pedal (o antigo `LEIA-ME.md` da raiz foi unido a ele em 07/12) |
 
 ## Consultar o Workspace (firmware novo, Studio, ferramentas de gravação)
 Só leitura, sem depender dele: clonar numa pasta temporária fora deste repositório, por exemplo `git clone --depth 1 https://github.com/prestesgabriel/REA_Cubebaby_Workspace "$TMPDIR/ws"`, ler o que precisa e apagar a pasta; ou `gh api repos/prestesgabriel/REA_Cubebaby_Workspace/contents/<caminho>`. Nunca copiar arquivo de lá para cá sem registrar a origem (repositório e commit) no documento que o usa.
