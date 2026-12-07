@@ -5,10 +5,11 @@ Visão geral de como o som passa pelo pedal. Cada bloco tem o seu documento:
 | Bloco | Documento | Em C? |
 |---|---|---|
 | Amp | [`amp/amps.md`](amp/amps.md) | referência em Java (`AmpRender.java`) |
-| Modulação | [`modulacao/modulacao.md`](modulacao/modulacao.md) | ainda não |
+| Modulação (6 tipos) | [`modulacao/modulacao.md`](modulacao/modulacao.md) | sim, bit a bit |
 | Delay | [`delay/delay.md`](delay/delay.md) | sim, bit a bit |
 | Reverb | [`reverb/reverb.md`](reverb/reverb.md) | sim, bit a bit |
 | IR (gabinete) | [`ir/ir.md`](ir/ir.md) | sim, bit a bit |
+| Saída: nó 0x13 inteiro (volume e limite) | [`saida/saida.md`](saida/saida.md) | sim, bit a bit |
 
 ## A cadeia em uma linha
 

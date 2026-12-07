@@ -14,16 +14,18 @@ Engenharia reversa do firmware de fábrica do pedal **Cuvave / M-VAVE Cube Baby*
 | Cadeia de áudio | provada: nó `0x17` = passa-alta → amp → tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite |
 | Amps | os 9 amps reproduzidos em Java (`dsp/amp/AmpRender.java`), iguais ao original amostra por amostra |
 | **IR em C** | `dsp/ir/`: **bit a bit igual** ao código de fábrica rodando num emulador ARM |
+| **Modulação em C** | `dsp/modulacao/`: os **6 tipos** (chorus, phaser e 4 escondidos: flanger, tremolo, auto-wah, filtro varrido), **bit a bit iguais** |
+| **Nó de efeitos inteiro em C** | `dsp/saida/`: modulação → delay → reverb → IR → volume → limite, **bit a bit igual** ao original |
 | **Reverb em C** | `dsp/reverb/`: **bit a bit igual** ao código de fábrica (6 combs, pré-atraso, all-pass, tom) |
 | **Delay em C** | `dsp/delay/`: **bit a bit igual** ao código de fábrica, com modulação, feedback, mix e mudança de tempo |
 | Bluetooth | análise estática dos modos e perfis (`sistema/comunicacao/bluetooth.md`) |
 
 ## Próximos passos
 
-Reescrever em C o resto da cadeia, cada bloco na sua pasta, pelo mesmo método do IR e do delay (instruções de máquina → C → teste bit a bit no emulador):
+Todo o nó de efeitos já está em C. Pelo mesmo método (instruções de máquina → C → teste bit a bit no emulador), falta:
 
-1. **Modulação**: chorus (`FUN_00833754`) e phaser (`FUN_0083343c`), com tabela de LFO.
-2. **Volume e limite** do fim da cadeia (`FUN_00832d24`, `FUN_0083563c`).
+1. **Amp em C** (`FUN_008328f0` e o nó 0x17): hoje só existe a referência em Java.
+2. **Afinador** (análise em `0x833dc4`).
 
 Boot, USB, SysEx e Bluetooth ficam como o original, só estudados.
 
@@ -38,7 +40,8 @@ REA_Cubebaby_Original/
 │   ├── ir/              gabinete (IR), em C
 │   ├── delay/           delay, em C
 │   ├── reverb/          reverb, em C
-│   └── modulacao/       chorus e phaser
+│   ├── modulacao/       6 tipos de modulação, em C
+│   └── saida/           nó de efeitos inteiro (volume e limite), em C
 ├── sistema/
 │   ├── base/            memória, boot, CPU e RAM
 │   ├── comunicacao/     USB, SysEx, Bluetooth
@@ -59,7 +62,8 @@ REA_Cubebaby_Original/
 | `dsp/ir/` | `ir.c`, `ir.h`; em `teste/`, o teste e o **emulador ARM** (`emulador.py`) | `ir.md` |
 | `dsp/delay/` | `delay.c`, `delay.h`, `seno_tab.h` (tabela da ROM); teste em `teste/` | `delay.md` |
 | `dsp/reverb/` | `reverb.c`, `reverb.h`; teste em `teste/` | `reverb.md` |
-| `dsp/modulacao/` | ainda não | `modulacao.md` |
+| `dsp/modulacao/` | `modulacao.c`, `modulacao.h`, `seno_tab.h`; teste em `teste/` | `modulacao.md` |
+| `dsp/saida/` | `saida.c`, `saida.h` (usa os 4 blocos); teste em `teste/` | `saida.md` |
 | `sistema/base/` | `BuildMap3`, `AddRom`, `AddRomFuncs`, `ApplyNames`, `BootChk`, `Crc`, `Crc2`, `Cifra`, `MkRam1`, `RamCmp`, `CycleCount`, `ram-sobras.js`, `pilha-estatica.js`, `perifericos.py` | `memoria-up-boot-e-variantes.md`, `cpu-e-ram.md` |
 | `sistema/comunicacao/` | `UpTool.java`, `usb-descritores.js` | `pedal-usb-sysex.md`, `bluetooth.md` |
 | `sistema/presets/` | `Dec.java`, `Log.java` | `presets.md` |
@@ -74,7 +78,7 @@ REA_Cubebaby_Original/
 
 ## Por onde começar
 
-1. [`dsp/dsp.md`](dsp/dsp.md): a cadeia de áudio; depois o `.md` de cada bloco (`dsp/amp/`, `dsp/ir/`, `dsp/delay/`, `dsp/reverb/`, `dsp/modulacao/`).
+1. [`dsp/dsp.md`](dsp/dsp.md): a cadeia de áudio; depois o `.md` de cada bloco (`dsp/amp/`, `dsp/modulacao/`, `dsp/delay/`, `dsp/reverb/`, `dsp/ir/`, `dsp/saida/`).
 2. [`sistema/base/memoria-up-boot-e-variantes.md`](sistema/base/memoria-up-boot-e-variantes.md): formato do `.up`, mapa de memória e boot.
 3. [`decompilacao/decompilacao-e-funcoes.md`](decompilacao/decompilacao-e-funcoes.md): como usar o decompilado e as funções já nomeadas.
 4. [`docs/FINDINGS.md`](docs/FINDINGS.md): índice de todas as descobertas, com data, fonte e grau de certeza.
@@ -86,6 +90,8 @@ pip install numpy unicorn
 python3 dsp/ir/teste/teste-ir.py
 python3 dsp/delay/teste/teste-delay.py
 python3 dsp/reverb/teste/teste-reverb.py
+python3 dsp/modulacao/teste/teste-modulacao.py
+python3 dsp/saida/teste/teste-saida.py
 ```
 
 Cada afirmação nos docs leva um rótulo: **[VERIFICADO]** (visto por nós), **[RELATO]** (fonte lida, não testada) ou **[SUPOSIÇÃO]**.
