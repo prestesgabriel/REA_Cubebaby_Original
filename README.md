@@ -12,7 +12,7 @@ Engenharia reversa do firmware de fábrica do pedal **Cuvave / M-VAVE Cube Baby*
 | Mapa de memória | flash, 3 blocos de RAM, seção cifrada e ROM; cadeia de boot e CRCs entendidos |
 | Protocolo | USB e SysEx do modo normal, layout dos presets e estado LIVE/PRESET na RAM |
 | Cadeia de áudio | provada: nó `0x17` = passa-alta → amp → tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite |
-| Amps | os 9 amps reproduzidos em Java (`dsp/amp/AmpRender.java`), iguais ao original amostra por amostra |
+| **Amp em C** | `dsp/amp/`: nó 0x17 inteiro (passa-alta, os 9 amps, Tone, clipper e o controle de nível escondido), **bit a bit igual** ao original |
 | **IR em C** | `dsp/ir/`: **bit a bit igual** ao código de fábrica rodando num emulador ARM |
 | **Modulação em C** | `dsp/modulacao/`: os **6 tipos** (chorus, phaser e 4 escondidos: flanger, tremolo, auto-wah, filtro varrido), **bit a bit iguais** |
 | **Nó de efeitos inteiro em C** | `dsp/saida/`: modulação → delay → reverb → IR → volume → limite, **bit a bit igual** ao original |
@@ -22,10 +22,10 @@ Engenharia reversa do firmware de fábrica do pedal **Cuvave / M-VAVE Cube Baby*
 
 ## Próximos passos
 
-Todo o nó de efeitos já está em C. Pelo mesmo método (instruções de máquina → C → teste bit a bit no emulador), falta:
+**A cadeia de áudio inteira já está em C**, do passa-alta da entrada ao limitador da saída. Pelo mesmo método, falta:
 
-1. **Amp em C** (`FUN_008328f0` e o nó 0x17): hoje só existe a referência em Java.
-2. **Afinador** (análise em `0x833dc4`).
+1. **Afinador** (iniciação `0xC13D7C` e análise `0x833dc4`).
+2. Juntar os dois nós num programa que processe um arquivo de áudio do começo ao fim (para ouvir no PC).
 
 Boot, USB, SysEx e Bluetooth ficam como o original, só estudados.
 
@@ -36,7 +36,7 @@ Cada pasta guarda o código **e** a documentação do seu setor do pedal.
 ```
 REA_Cubebaby_Original/
 ├── dsp/                 áudio: dsp.md (estado do DSP e cadeia de áudio)
-│   ├── amp/             os 9 amps
+│   ├── amp/             os 9 amps (nó 0x17), em C
 │   ├── ir/              gabinete (IR), em C
 │   ├── delay/           delay, em C
 │   ├── reverb/          reverb, em C
@@ -58,7 +58,7 @@ REA_Cubebaby_Original/
 | Pasta | Código | Documentação |
 |---|---|---|
 | `dsp/` | — | `dsp.md`: estado do DSP, cadeia de áudio |
-| `dsp/amp/` | `AmpRender.java` (referência, igual ao original amostra por amostra), `AmpSim`, `AmpRun`, `AmpChk`; `relatorios/amps-dados.json` | `amps.md` |
+| `dsp/amp/` | `amp.c`, `amp.h` (nó 0x17); teste em `teste/`; `AmpRender.java` (referência em double), `AmpSim`, `AmpRun`, `AmpChk`; `relatorios/amps-dados.json` | `amps.md` |
 | `dsp/ir/` | `ir.c`, `ir.h`; em `teste/`, o teste e o **emulador ARM** (`emulador.py`) | `ir.md` |
 | `dsp/delay/` | `delay.c`, `delay.h`, `seno_tab.h` (tabela da ROM); teste em `teste/` | `delay.md` |
 | `dsp/reverb/` | `reverb.c`, `reverb.h`; teste em `teste/` | `reverb.md` |
@@ -87,6 +87,7 @@ REA_Cubebaby_Original/
 
 ```
 pip install numpy unicorn
+python3 dsp/amp/teste/teste-amp.py        # precisa também de java
 python3 dsp/ir/teste/teste-ir.py
 python3 dsp/delay/teste/teste-delay.py
 python3 dsp/reverb/teste/teste-reverb.py

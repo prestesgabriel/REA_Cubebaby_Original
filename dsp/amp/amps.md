@@ -5,7 +5,9 @@ Cada amp é um **bloco de dados** na flash, não um código separado: os 9 usam 
 | | |
 |---|---|
 | **Código original** | `FUN_008328f0` (`amp_processar`, RAM 0x8328F0; recebe o bloco do amp em estado+0x10, onde o byte 1 = ganho); auxiliares `FUN_008327c8` (busca na curva), `FUN_00832860` (clipper suave), `FUN_0083276c` (biquad final) |
-| **Referência no PC** | `AmpRender.java` — igual ao original amostra por amostra |
+| **Em C** | `amp.c`, `amp.h` (nó 0x17 inteiro: passa-alta + amp + Tone) — **igual ao original, bit a bit** |
+| **Teste** | `teste/teste-amp.py` |
+| **Referência no PC** | `AmpRender.java` (double, independente) — usada como 2ª conferência |
 | **Ferramentas** | `AmpSim.java` (simulador), `AmpChk.java` / `AmpRun.java` (conferência); relatório visual `relatorios/amps-cube-baby.html` (dados em `relatorios/amps-dados.json`) |
 
 ## Onde ficam [VERIFICADO]
@@ -52,6 +54,52 @@ Posições relativas ao início do setor. [VERIFICADO 2x = código de `FUN_00832
 - **Limitação:** a curva é espelhada (simétrica), então o estágio **não gera harmônicos pares** por si [VERIFICADO no código].
 - A "dobra" de alguns amps (a curva atinge 1,0 antes do ponto 255 e cai) é real nos dados; o efeito no som não foi verificado.
 - Passo a passo completo do processamento: [`../dsp.md`](../dsp.md).
+
+## O nó 0x17 e o amp, passo a passo [VERIFICADO 2x]
+
+**Nó 0x17** (`FUN_00832c10`), pelo modo em estado + 0:
+
+| Modo | O que faz |
+|---|---|
+| 1 | reinicia: avisa o sistema (`0x832BE0`), zera o volume da saída (0x8174B8), religa os blocos que estavam ligados (2 → 1 em +0x10, +0x63C, +0x694, +0x6E0, +0x764), passa ao modo 2 e cala o bloco |
+| **2** | **normal**: Q31 → float, passa-alta ~20 Hz (`0x832B80`), `amp_processar`, float → Q31 |
+| 3 | inicia o afinador (`0xC13D7C`), passa ao modo 4 e cala |
+| 4 e outros | não mexe |
+
+**`amp_processar`, por amostra:**
+1. **Pré-ganho com rampa:** anda 0,002 por amostra até `+0x0C[ganho] × +0x118` (girar o Gain não estala).
+2. **2 subamostras:** {anterior, média(anterior, atual)}. Para cada uma: × pré-ganho → 10 biquads (+0x50) → curva → × `+0x2C[ganho]` → 10 biquads (+0x51C) → × `+0x5E4`.
+3. **Curva** (`0x8327C8`): índice = trunc(|x| × 256), interpolação linear; acima de 254 usa o ponto 255; x ≤ 0 usa o espelho.
+4. Média das 2 subamostras → 2 biquads de decimação (+0x5E8) → **2 biquads do Tone** (0x8173C8).
+5. **Mistura:** saída × +0x620 + entrada × +0x624.
+6. **Clipper suave** (`0x832860`, limiar t = +0x628): até t passa reto; entre t e t + 1, `t + (0,9999 − t)·√(x − t)`; acima, 0,9999; espelhado para negativos; tudo × 0,6.
+7. **Controle automático de nível:** a saída é multiplicada por um ganho que anda 0,005 por amostra até o alvo.
+
+**Controle automático de nível (escondido; desligado de fábrica)** — depois de cada bloco:
+- Um detector (passa-alta ~20 Hz fixo, `0x83276C`) mede o pico do bloco.
+- Se o limite (+0x4C) for **maior** que o pico por mais de 20 blocos: alvo = `(limite − pico) / limite`, ou 0,2 se o pico for menor que 20% do limite.
+- Senão, depois de 5 blocos: alvo = 1,0.
+- Com o limite 0 de fábrica, o alvo vai para 1,0 e fica lá.
+
+## Esquisitices do original
+
+A reescrita repete todas, para ficar idêntica.
+
+| O que acontece | Efeito |
+|---|---|
+| Ao ligar, a iniciação (`0xC13BF8`) zera o ganho de nível e o alvo; o alvo só vira 1,0 depois de 5 blocos | **entrada suave**: o 1º bloco passa **sem amp** (só o passa-alta), os 6 seguintes saem **mudos** e o som sobe em ~200 amostras |
+| O estado do detector, a amostra anterior e o passa-alta do nó **não** são zerados na iniciação | o 1º bloco depois de religar herda restos do anterior |
+| O controle de nível aplica o alvo "0,2" quando o pico é **pequeno** e `(limite − pico)/limite` quando é grande | o oposto do que o nome sugere; de fábrica não importa (limite 0) |
+
+## Reescrita em C (07/12/2026)
+
+- `no17_processar()` (nó inteiro) e `amp_processar()` (só o amp, em float) usam o mesmo bloco de 0x62C bytes do DSP (estado + 0x10); `amp_definir_tone()` copia o Tone da tabela de fábrica. Compilar com `-ffp-contract=off`.
+- **Não reescrito:** o aviso ao sistema no modo 1 (`0x832BE0`) e a iniciação do afinador no modo 3 (`0xC13D7C`).
+
+| Teste | Resultado |
+|---|---|
+| **Bit a bit** contra o código de fábrica (nó 0x17) no emulador ARM | **0 amostras diferentes** e estado igual em 14 casos: os 9 amps, ganho 0 a 7, Tones 0/7/15, troca de ganho e de Tone no meio (rampas), controle de nível ligado com limite 0,3 e 2,0; e a entrada suave como descrita acima |
+| **Referência independente** `AmpRender.java` (double), amp já estabilizado | correlação 0,999996 a 1,000000; erro RMS de 0,03% a 0,27% do sinal (tolerância do teste: 0,5%). Os picos de erro (até 0,02) são amostras isoladas perto dos limites da curva e do clipper, onde float e double se separam |
 
 ## Pré-ganho de cada amp [VERIFICADO]
 

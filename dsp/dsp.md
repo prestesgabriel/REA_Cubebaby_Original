@@ -4,7 +4,7 @@ Visão geral de como o som passa pelo pedal. Cada bloco tem o seu documento:
 
 | Bloco | Documento | Em C? |
 |---|---|---|
-| Amp | [`amp/amps.md`](amp/amps.md) | referência em Java (`AmpRender.java`) |
+| Amp (nó 0x17) | [`amp/amps.md`](amp/amps.md) | sim, bit a bit |
 | Modulação (6 tipos) | [`modulacao/modulacao.md`](modulacao/modulacao.md) | sim, bit a bit |
 | Delay | [`delay/delay.md`](delay/delay.md) | sim, bit a bit |
 | Reverb | [`reverb/reverb.md`](reverb/reverb.md) | sim, bit a bit |

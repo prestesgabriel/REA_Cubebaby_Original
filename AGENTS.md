@@ -23,8 +23,8 @@ Os registros anteriores a 07/12/2026 vieram do Workspace: neles, `firmware-novo/
 ## Estado em 07/12/2026
 - Decompilação v6 pronta (2.819 funções, 34 nomes validados): `decompilacao/decompilado-v6-nomeado-20261128.c`, ~3 MB, **buscar com Grep, nunca ler inteiro**. Os de `decompilacao/obsoletos/` têm endereços errados.
 - Cadeia de áudio provada: nó `0x17` = passa-alta + amp + tone; nó `0x13` = modulação → delay → reverb → cab/IR → volume → limite (`dsp/dsp.md`).
-- Já bate com o original no PC: amp (referência Java `dsp/amp/AmpRender.java`), **modulação (6 tipos), delay, reverb, IR e o nó de efeitos inteiro (volume e limite) em C, bit a bit** contra o código de fábrica rodando num emulador ARM (`dsp/modulacao/`, `dsp/delay/`, `dsp/reverb/`, `dsp/ir/`, `dsp/saida/`; testes em `teste/` de cada pasta; emulador em `dsp/ir/teste/emulador.py`).
-- **Próximo:** amp em C (`FUN_008328f0` e o nó 0x17; hoje só a referência Java) e o afinador (`0x833dc4`), pelo mesmo método: instruções → C → teste bit a bit no emulador + teste de comportamento.
+- Já bate com o original no PC: **amp (nó 0x17 inteiro), modulação (6 tipos), delay, reverb, IR e o nó de efeitos inteiro (volume e limite) em C, bit a bit** contra o código de fábrica rodando num emulador ARM (`dsp/amp/`, `dsp/modulacao/`, `dsp/delay/`, `dsp/reverb/`, `dsp/ir/`, `dsp/saida/`; testes em `teste/` de cada pasta; emulador em `dsp/ir/teste/emulador.py`).
+- **Próximo:** afinador (`0xC13D7C` e `0x833dc4`) e um programa que rode os dois nós sobre um arquivo de áudio, pelo mesmo método: instruções → C → teste bit a bit no emulador + teste de comportamento.
 - **Documentação ao lado do código (07/12):** cada setor tem o seu `.md`; em `docs/` ficam só o registro de descobertas, o histórico e os precedentes.
 
 ## Onde está cada assunto
@@ -32,7 +32,7 @@ Ler o arquivo do assunto **antes** de mexer nele.
 | Arquivo | Assunto |
 |---|---|
 | `dsp/dsp.md` | estado do DSP (RAM 0x834660), cadeia de áudio e regras gerais dos parâmetros |
-| `dsp/amp/amps.md` | os 9 amps, pré-ganho, simulador, nomes |
+| `dsp/amp/amps.md` | os 9 amps, o nó 0x17 passo a passo, controle de nível escondido e a reescrita em C |
 | `dsp/ir/ir.md` | IR (gabinete) e a reescrita em C |
 | `dsp/delay/delay.md` | delay: como funciona e a reescrita em C |
 | `dsp/reverb/reverb.md` | reverb: como funciona e a reescrita em C |
