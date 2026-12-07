@@ -133,7 +133,7 @@
 - **04/12** · `VERIFICADO 2x (offline, Linux, sem ARM/PowerShell)` · **Reorganização modular do `firmware-novo/` não muda o código compilado:** para as 15 fontes das 3 versões (mesma ordem), a parte quente (`T101` e `T102`), `leve_frio.c`, os 3 protótipos e `pc/teste_motor.c`, a árvore de antes (cópia) e a de depois deram **22/22 pares iguais por 2 métodos**: (1) saída do `gcc -E -P` idêntica; (2) assembly do `gcc -S` do host idêntico (fora os comentários de caminho em volta do `asm` inline). Suíte nova `teste-arquitetura.js` (**34 OK**; pega `.c` plantado em `versoes/` e include de `prototipos/` em `sistema/`). `teste_motor.c` compilado aqui (`gcc -std=gnu11`: 20 OK) e `teste-motor-js.js` com essa saída: **8 OK, 0 falhas**. `rodar-todos.js --rapido`: 211 verificações OK, **14 suítes PULADAS** (sem `CUBE_ARM_BIN`, `CUBE_POWERSHELL`, Playwright; mutação por `--rapido`): não vale como teste completo
   - *Fonte:* `firmware-novo/testes/teste-arquitetura.js`, `ferramentas/testes/rodar-todos.js --rapido`, comparação antes/depois feita só nesta sessão (script no scratchpad, não guardado)
   - *Estado / como validar:* validado no PC de Gabriel em 05/12 (`rodar-todos.js` completo + mutação: `cubebaby_plus_101` e `102` bateram byte a byte com `saidas/`, e `construir.js` gerou `versoes/cubebaby_plus_10{3,4}/obj/`)
-- **04/12** · `VERIFICADO (offline, Linux)` · **Scripts do `firmware-original/` rodam do lugar novo:**
+- **04/12** · `VERIFICADO (offline, Linux)` · **Scripts do `` rodam do lugar novo:**
   - `sistema/base/pilha-estatica.js C50000 pilha/indiretas-nucleo0-motor.json` lê o decompilado em `decompilacao/` e roda até o fim.
   - `ram-sobras.js 80BC7C 80C000` encontrou TOTAL 0.
   - `perifericos.py` compila (`py_compile`); não rodou por falta de LLVM.

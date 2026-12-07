@@ -1,11 +1,10 @@
 # Firmware original (de fábrica)
 
-Estudo do firmware `cubebaby_A_20220706.up` que veio no pedal: decompilação, dados e descobertas. Regras e estado atual: `AGENTS.md` na raiz. Nada daqui vai ao pedal.
+Estudo do firmware `cubebaby_A_20220706.up` que veio no pedal: decompilação, dados e descobertas. Regras e estado atual: `AGENTS.md` na raiz. Nada daqui vai ao pedal. Repositório independente do `REA_Cubebaby_Workspace` (firmware novo e Studio).
 
-## Organização por setor do pedal (04/12/2026, igual ao `firmware-novo/`)
+## Organização por setor do pedal (04/12/2026; desde 07/12 neste repositório)
 
 ```
-firmware-original/
   dsp/amp/              amps: AmpChk, AmpRun, AmpSim, AmpRender (referência Java do simulador do Studio)
     relatorios/         amps-cube-baby.html e amps-dados.json (usados pelos testes do Studio)
   sistema/base/         mapa de memória e boot: BuildMap3, AddRom, AddRomFuncs, ApplyNames, BootChk, Crc, Crc2,
@@ -16,17 +15,19 @@ firmware-original/
                         (DecompAll, DspReport2, ListIns2, FuncSig, SigCmp), saidas-texto/, uso-unico/, rascunhos/, obsoletos/
   fabrica/              firmwares A, B e C da fabricante, PDF e comparacao-abc/
   gravacao-teste/       roteiro e arquivos da fase 4 (concluída em 28/11)
+  backup/               dados brutos do pedal (só leitura; cópia de 07/12 do Workspace, sem o backup da 1.0.1)
+  ferramentas/          checar-docs.js (limites de tamanho dos .md)
   docs/                 estado atual da engenharia reversa, por assunto
 ```
 
 - **O que cada script faz:** índice em `decompilacao/LEIA-ME.md`.
-- **Próximos setores, criados quando o primeiro script chegar** (mesmos nomes do `firmware-novo/`):
+- **Próximos setores, criados quando o primeiro script chegar** (mesmos nomes dos setores do firmware novo, no Workspace):
   - `dsp/modulacao/`, `dsp/delay/`, `dsp/reverb/`, `dsp/ir/`;
   - `sistema/controles/`.
 - **Ghidra:** os scripts ficam em várias pastas. Passar todas no `-scriptPath`, separadas por `;`. Exemplo:
 
   ```
-  -scriptPath "firmware-original\sistema\base;firmware-original\decompilacao"
+  -scriptPath "sistema\base;decompilacao"
   ```
 
   Os caminhos de Ghidra, JDK e `.up` dentro dos scripts são os do PC de Gabriel.

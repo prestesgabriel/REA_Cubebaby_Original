@@ -1,6 +1,6 @@
 # Scripts de análise do firmware original: índice
 
-Organizado em 2026-12-01; desde 04/12 os scripts ficam por setor do pedal (`firmware-original/dsp/`, `sistema/`, `decompilacao/`; mapa em `firmware-original/LEIA-ME.md`) e este índice fica em `decompilacao/`. Caminhos abaixo relativos a `firmware-original/`. Descrições tiradas do comentário no topo de cada script; onde não há comentário, ver a descoberta que o cita. Os caminhos de Ghidra, JDK e do `.up` nos scripts são do PC de Gabriel (`C:\Users\prest\...`).
+Organizado em 2026-12-01; desde 04/12 os scripts ficam por setor do pedal (`dsp/`, `sistema/`, `decompilacao/`; mapa em `LEIA-ME.md`) e este índice fica em `decompilacao/`. Caminhos abaixo relativos a ``. Descrições tiradas do comentário no topo de cada script; onde não há comentário, ver a descoberta que o cita. Os caminhos de Ghidra, JDK e do `.up` nos scripts são do PC de Gabriel (`C:\Users\prest\...`).
 
 ## Atuais (citados no estado atual ou usados por outro script/teste)
 | Script | Pasta | Para que serve |
