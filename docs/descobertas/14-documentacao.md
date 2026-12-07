@@ -81,3 +81,7 @@
 - **2026-12-07, origem deste repositório** [VERIFICADO]: criado por Gabriel como `REA_Cubebaby_Original` para a decompilação e a reescrita do firmware de fábrica; recebeu de `REA_Cubebaby_Workspace` (commit `93d9719`, tag `pre-divisao`) a pasta `firmware-original/` (agora na raiz, com histórico), os documentos de estado, `docs/descobertas/` e `backup/` (sem o backup de 01/12 da 1.0.1). É independente do Workspace: nada daqui lê arquivos de lá. Os registros anteriores vieram de lá e citam `firmware-novo/`, `studio/` e `ferramentas/`, que são do Workspace.
   - *Fonte:* `git log`; `AGENTS.md`
   - *Estado / como validar:* decisão de Gabriel de 07/12/2026
+
+- **2026-12-07, regra de não redistribuir binários da fabricante removida** [DECISÃO de Gabriel]: o `REA_Cubebaby_Original` fica **público** e com tudo (`.up` A/B/C, dumps de flash e ROM, decompilado, saídas do CubeSuite); a regra 6 do Workspace foi removida e a do Original reescrita. O Workspace continua **privado**. Gabriel foi avisado de que isso publica material com direitos da Cuvave e confirmou. Varredura antes do envio: 0 chaves/tokens e 0 e-mails nos 300 arquivos.
+  - *Fonte:* conversa de 07/12/2026
+  - *Estado / como validar:* `git grep` de padrões de chave antes de cada push
