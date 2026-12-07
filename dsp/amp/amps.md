@@ -63,7 +63,7 @@ Posições relativas ao início do setor. [VERIFICADO 2x = código de `FUN_00832
 |---|---|
 | 1 | reinicia: avisa o sistema (`0x832BE0`), zera o volume da saída (0x8174B8), religa os blocos que estavam ligados (2 → 1 em +0x10, +0x63C, +0x694, +0x6E0, +0x764), passa ao modo 2 e cala o bloco |
 | **2** | **normal**: Q31 → float, passa-alta ~20 Hz (`0x832B80`), `amp_processar`, float → Q31 |
-| 3 | inicia o afinador (`0xC13D7C`), passa ao modo 4 e cala |
+| 3 | inicia o afinador (`0xC13D7C`), avisa o sistema (`0x832BE0`), passa ao modo 4 e cala (ver [`../afinador/afinador.md`](../afinador/afinador.md)) |
 | 4 e outros | não mexe |
 
 **`amp_processar`, por amostra:**

@@ -2,7 +2,7 @@
 
 Engenharia reversa do firmware de fábrica do pedal **Cuvave / M-VAVE Cube Baby**, a versão normal com micro-USB e placa "Cube Baby MB V12". O objetivo é **entender o firmware original e reescrever em C a cadeia de áudio**, bloco por bloco, para depois melhorar os timbres no estilo do UltraRig.
 
-> *English summary:* reverse engineering of the stock Cuvave/M-VAVE Cube Baby guitar pedal firmware (`cubebaby_A_20220706.up`). Ghidra decompilation (2,819 functions), memory map, boot chain, USB/SysEx protocol, preset layout and the audio chain (amp → IR → modulation → delay → reverb) are documented in Portuguese under `docs/`. Goal: rewrite the audio chain in C, block by block, proven sample-accurate against the original on a PC. Contributions welcome.
+> *English summary:* reverse engineering of the stock Cuvave/M-VAVE Cube Baby guitar pedal firmware (`cubebaby_A_20220706.up`). Ghidra decompilation (2,819 functions), memory map, boot chain, USB/SysEx protocol, preset layout and the audio chain (amp → modulation → delay → reverb → IR, plus the tuner) are documented in Portuguese next to the code (`dsp/`, `sistema/`, `decompilacao/`). The whole audio chain and the tuner are already rewritten in C, bit-exact against the original running in an ARM emulator. Contributions welcome.
 
 ## O que já existe
 

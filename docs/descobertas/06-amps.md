@@ -1,6 +1,6 @@
 # 6. Amps
 
-> Registro de descobertas (parte do [FINDINGS](../../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [dsp/dsp.md](../../../dsp/dsp.md).
+> Registro de descobertas (parte do [FINDINGS](../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [`dsp/amp/amps.md`](../../dsp/amp/amps.md).
 
 - **28/11** · `VERIFICADO` · 9 amps = blocos em flash 0x60000 + n*0x1000, lidos 0x62B B a partir de +1 (FUN_00831504); IR em 0x69000 + n*0x1000 (FUN_00831528)
   - *Fonte:* decompilado v2

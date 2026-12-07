@@ -3,7 +3,7 @@
 **Manual central deste repositório para qualquer agente de IA** (Claude, Codex etc.); o `CLAUDE.md` só importa este arquivo. Repositório **PÚBLICO** `prestesgabriel/REA_Cubebaby_Original` (decisão de Gabriel, 07/12/2026: público e com tudo, inclusive material da fabricante), criado em 07/12/2026 a partir do `REA_Cubebaby_Workspace` (origem: commit `93d9719`, tag `pre-divisao`, com o histórico das pastas movidas). **Este repositório é independente:** nada aqui lê arquivos do Workspace e o Workspace não lê nada daqui. Quem precisar do outro, consulta como na seção "Consultar o Workspace".
 
 ## Objetivo
-- Decompilar e entender o firmware original do Cube Baby (`cubebaby_A_20220706.up`) e **reescrever em C** a cadeia de áudio, por blocos, provando cada bloco no PC antes de ele ir a qualquer pedal: amp (já reescrito no Workspace), IR, delay, reverb, modulação, volume e limite.
+- Decompilar e entender o firmware original do Cube Baby (`cubebaby_A_20220706.up`) e **reescrever em C** a cadeia de áudio, por blocos, provando cada bloco no PC antes de ele ir a qualquer pedal: amp, modulação, delay, reverb, IR, volume, limite e afinador (todos já reescritos aqui; ver "Estado").
 - Boot, USB, SysEx e Bluetooth ficam como o original (só estudados), salvo decisão nova de Gabriel.
 - Gabriel se diz leigo em eletrônica e programação, prefere delegar a implementação inteira. Responder em português, de forma concisa e com exemplos; explicar passos manuais um a um.
 
@@ -17,7 +17,16 @@
 7. `backup/` = dados brutos do pedal, **só leitura** (nunca alterar, mover nem apagar; MANIFEST/SHA256 nas pastas).
 
 ## Registro das descobertas
-A cada descoberta (data, afirmação, rótulo, fonte e como validar): (1) achar o arquivo do assunto no índice de `docs/FINDINGS.md` e acrescentar o item no fim dele, em `docs/descobertas/`; (2) se mudar o estado atual, atualizar também o arquivo do assunto em `docs/`; (3) atualizar este arquivo só quando mudar regra, decisão ou pendência. Ler só o arquivo de descobertas do assunto, nunca todos. Ao mudar uma decisão, corrigir o texto que ela tornou falso; o item corrigido vai para `docs/descobertas/13-conclusoes-superadas.md`. Limites de tamanho de todo .md: só em `ferramentas/checar-docs.js` (depois de editar um .md, rodar `node ferramentas/checar-docs.js`; no Claude Code um hook avisa).
+A cada descoberta (data, afirmação, rótulo, fonte e como validar):
+1. achar o arquivo do assunto no índice de `docs/FINDINGS.md` e acrescentar o item no fim dele, em `docs/descobertas/`;
+2. se mudar o estado atual, atualizar também o `.md` do setor (tabela "Onde está cada assunto");
+3. atualizar este arquivo só quando mudar regra, decisão ou pendência.
+
+- Ler só o arquivo de descobertas do assunto, nunca todos.
+- Ao mudar uma decisão, corrigir o texto que ela tornou falso; o item corrigido vai para `docs/descobertas/13-conclusoes-superadas.md`.
+- **Formatação dos `.md` de setor:** título, uma frase do que o documento explica, tabelas para dados que se comparam, listas curtas, rótulo em cada afirmação e a origem no rodapé (modelo: `dsp/amp/amps.md`). Ao reformatar, conferir que nenhum dado se perdeu.
+- Limites de tamanho de todo .md: só em `ferramentas/checar-docs.js` (depois de editar um .md, rodar `node ferramentas/checar-docs.js`; no Claude Code um hook avisa).
+
 Os registros anteriores a 07/12/2026 vieram do Workspace: neles, `firmware-novo/`, `studio/` e `ferramentas/` são pastas do **Workspace**, e "CLAUDE.md" quer dizer o manual central de lá.
 
 ## Estado em 07/12/2026
@@ -29,6 +38,7 @@ Os registros anteriores a 07/12/2026 vieram do Workspace: neles, `firmware-novo/
 
 ## Onde está cada assunto
 Ler o arquivo do assunto **antes** de mexer nele.
+
 | Arquivo | Assunto |
 |---|---|
 | `dsp/dsp.md` | estado do DSP (RAM 0x834660), cadeia de áudio e regras gerais dos parâmetros |

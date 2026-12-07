@@ -5,9 +5,11 @@
 Regra: nada deste repositório escreve no pedal (ver AGENTS.md). Registros anteriores a 07/12/2026 vieram do Workspace: `firmware-novo/`, `studio/` e `ferramentas/` citados neles são pastas de lá.
 
 ## Rótulos
+
 - **[VERIFICADO]** visto por nós; **[RELATO]** fonte lida, não testada por nós; **[SUPOSIÇÃO]** inferência.
 
 ## Formato de um item
+
 ```
 - **data** · `RÓTULO` · afirmação
   - *Fonte:* onde foi visto (script, arquivo, backup)
@@ -16,6 +18,7 @@ Regra: nada deste repositório escreve no pedal (ver AGENTS.md). Registros anter
 A afirmação, o rótulo e a fonte são os da data indicada; o "Estado" é atualizado depois. Em `13-conclusoes-superadas.md` o último campo é *Substituída por:*. Na `14-documentacao.md` os itens são frases datadas (`- 2026-11-29 ...`).
 
 ## Como registrar uma descoberta
+
 1. Achar o arquivo do assunto no índice abaixo e ler **só esse arquivo** (para achar um termo em todos: Grep em `docs/descobertas/`).
 2. Acrescentar o item no **fim** da lista do arquivo (ordem de data), no formato acima, com data, rótulo, fonte e como validar.
 3. Se corrige um item anterior: mover o item antigo para `13-conclusoes-superadas.md`, com *Substituída por:* dizendo o que vale agora, e atualizar o "Estado" dos itens que dependiam dele. Não deixar no arquivo do assunto dois itens que se contradizem.
@@ -26,6 +29,7 @@ A afirmação, o rótulo e a fonte são os da data indicada; o "Estado" é atual
 8. Citações do tipo "seção 6" no texto dos itens = arquivo `06-...` (os números foram mantidos).
 
 ## Índice
+
 | Arquivo (`docs/descobertas/`) | O que tem | Estado atual (arquivo do setor) |
 |---|---|---|
 | [01-pedal-e-backups.md](descobertas/01-pedal-e-backups.md) | identidade USB/SysEx, backups de dados, prova de que o pedal roda o .up A | `sistema/comunicacao/pedal-usb-sysex.md` |
@@ -34,16 +38,17 @@ A afirmação, o rótulo e a fonte são os da data indicada; o "Estado" é atual
 | [04-sysex.md](descobertas/04-sysex.md) | tratador SysEx, limites de leitura/escrita, dumps por SysEx, opcode 0x24 (proibido) | `sistema/comunicacao/pedal-usb-sysex.md` |
 | [05-presets.md](descobertas/05-presets.md) | layout, setor 0x72000, preset → DSP, RAM de estado LIVE/PRESET | `sistema/presets/presets.md` |
 | [06-amps.md](descobertas/06-amps.md) | blocos dos 9 amps, `amp_processar`, curva, filtros, gravação de amp | `dsp/amp/amps.md` |
-| [07-audio-dsp-ir-e-efeitos.md](descobertas/07-audio-dsp-ir-e-efeitos.md) | estado do DSP, IR, cadeia de áudio, nós 0x17/0x13, reverb, motor Twin, motor v2 e perfis de amp | `dsp/dsp.md`, `dsp/ir/ir.md`, `dsp/delay/delay.md`, `dsp/reverb/reverb.md`, `dsp/modulacao/modulacao.md`, `firmware-novo/docs/motor-amp.md`, `firmware-novo/docs/perfis-de-amp.md` |
+| [07-audio-dsp-ir-e-efeitos.md](descobertas/07-audio-dsp-ir-e-efeitos.md) | estado do DSP, IR, cadeia de áudio, nós 0x17/0x13, efeitos, afinador, reescritas em C; motor Twin, motor v2 e perfis de amp (Workspace) | `dsp/dsp.md` e o `.md` de cada bloco em `dsp/`; no Workspace: `firmware-novo/docs/motor-amp.md`, `firmware-novo/docs/perfis-de-amp.md` |
 | [08-cpu-e-ram.md](descobertas/08-cpu-e-ram.md) | clock, carga de CPU medida, RAM livre, área do código novo, watchdog | `sistema/base/cpu-e-ram.md` |
-| [09-boot-e-recuperacao.md](descobertas/09-boot-e-recuperacao.md) | cadeia de boot, modo C (ROM), gravações pelo modo C | `firmware-novo/docs/recuperacao-modo-c.md`, `sistema/base/memoria-up-boot-e-variantes.md` |
+| [09-boot-e-recuperacao.md](descobertas/09-boot-e-recuperacao.md) | cadeia de boot, modo C (ROM), gravações pelo modo C | `sistema/base/memoria-up-boot-e-variantes.md`; no Workspace: `firmware-novo/docs/recuperacao-modo-c.md` |
 | [10-cubesuite-e-fontes.md](descobertas/10-cubesuite-e-fontes.md) | CubeSuite, pacotes de firmware, servidor da fabricante | `fabrica/software-da-fabricante.md` |
-| [11-ferramentas-e-studio.md](descobertas/11-ferramentas-e-studio.md) | Ghidra/JDK/REA, scripts, editor e Cube Baby Studio, compilador ARM, `patch.js`, testes automatizados | `studio/docs/studio-e-ferramentas.md`, `firmware-novo/docs/plano-firmware-novo.md`, `firmware-novo/docs/volume-master.md` |
+| [11-ferramentas-e-studio.md](descobertas/11-ferramentas-e-studio.md) | Ghidra/JDK/REA, scripts, editor e Cube Baby Studio, compilador ARM, `patch.js`, testes automatizados | `decompilacao/LEIA-ME.md`; no Workspace: `studio/docs/studio-e-ferramentas.md`, `firmware-novo/docs/plano-firmware-novo.md`, `firmware-novo/docs/volume-master.md` |
 | [12-validacao-dupla.md](descobertas/12-validacao-dupla.md) | rodadas de validação dupla dos dumps | — |
 | [13-conclusoes-superadas.md](descobertas/13-conclusoes-superadas.md) | conclusões que deixaram de valer (**não usar**) e o que as substituiu | — |
 | [14-documentacao.md](descobertas/14-documentacao.md) | reorganizações da documentação e decisões de Gabriel sobre o plano | `AGENTS.md` |
 | [15-bluetooth.md](descobertas/15-bluetooth.md) | modos e perfis BT, BLE ausente, SPP | `sistema/comunicacao/bluetooth.md` |
 
 ## Histórico deste registro
+
 - Versão cronológica antiga: `docs/historico/HISTORICO-FINDINGS.md`.
 - Arquivo único por assunto (antes da divisão de 2026-11-29): `backup\docs\FINDINGS-antes-divisao-20261129.md`; em tabelas (antes da formatação em lista): `backup\docs\FINDINGS-antes-formatacao-20261129.md`.

@@ -10,6 +10,7 @@ Visão geral de como o som passa pelo pedal. Cada bloco tem o seu documento:
 | Reverb | [`reverb/reverb.md`](reverb/reverb.md) | sim, bit a bit |
 | IR (gabinete) | [`ir/ir.md`](ir/ir.md) | sim, bit a bit |
 | Saída: nó 0x13 inteiro (volume e limite) | [`saida/saida.md`](saida/saida.md) | sim, bit a bit |
+| Afinador (modos 3 e 4 dos nós) | [`afinador/afinador.md`](afinador/afinador.md) | sim, bit a bit |
 
 ## A cadeia em uma linha
 
@@ -53,7 +54,7 @@ Começa em **0x834660** (a base da "memória 4" do SysEx), com 0xF6C bytes:
 |---|---|
 | 1 | reinicia as flags dos blocos (0x10, 0x63C, 0x694, 0x6E0, 0x764) e cala |
 | **2** | **normal**: passa-alta fixo `FUN_00832b80` → `amp_processar` |
-| 3 / 4 | afinador (cala a saída; ver `afinador/afinador.md`) |
+| 3 / 4 | afinador (cala a saída; ver [`afinador/afinador.md`](afinador/afinador.md)) |
 
 Passa-alta fixo: b0 = b2 = 0,9980581; b1 = −1,996116; a1 = −1,996112; a2 = 0,9961202 (~20 Hz a 48 kHz).
 

@@ -1,6 +1,6 @@
 # 14. Documentação
 
-> Registro de descobertas (parte do [FINDINGS](../../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: nenhuma.
+> Registro de descobertas (parte do [FINDINGS](../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [`AGENTS.md`](../../AGENTS.md).
 
 - 2026-11-29 [VERIFICADO] CLAUDE.md reorganizado para trazer só o estado atual; a versão anterior inteira está em `HISTORICO.md` e em `backup\docs\CLAUDE-antes-refatoracao-20261129.md`. Conferência por script (endereços, funções, arquivos, bytes e links do original contra o novo).
 
@@ -88,3 +88,6 @@
 - **2026-12-07, documentação ao lado do código** [DECISÃO de Gabriel]: cada setor guarda o seu `.md` (`dsp/dsp.md`, `dsp/amp/amps.md`, `dsp/ir/ir.md`, `dsp/delay/delay.md`, `dsp/reverb/reverb.md`, `dsp/modulacao/modulacao.md`, `sistema/base/`, `sistema/comunicacao/`, `sistema/presets/presets.md`, `sistema/controles/footswitches.md`, `decompilacao/`, `fabrica/`). `dsp-amps-ir-efeitos.md` e `pedal-usb-sysex-presets.md` foram divididos (conferido por 2 métodos: 0 linhas faltando na contagem e o mesmo SHA256 das linhas); os outros foram movidos inteiros por `git mv`. Em `docs/` ficam o registro, o histórico e os precedentes.
   - *Fonte:* conversa de 07/12/2026; `git log`
   - *Estado / como validar:* `node ferramentas/checar-docs.js`
+- **2026-12-07, revisão da formatação de todos os `.md`** [pedido de Gabriel]: os documentos de `sistema/`, `decompilacao/`, `fabrica/` e `docs/precedentes-e-fatos-menores.md` passaram ao padrão dos de `dsp/` (frase de abertura, tabelas para dados comparáveis, listas curtas, origem no rodapé); `dsp/dsp.md` e `dsp/amp/amps.md` ganharam o afinador; cabeçalhos de `docs/descobertas/` com links corrigidos (apontavam para caminhos que não existem); caminho do medidor em `08-cpu-e-ram.md` restaurado (as barras invertidas tinham virado caracteres de controle); regra de formatação acrescentada ao `AGENTS.md`. Fora da revisão: `docs/historico/` (cópias antigas) e `backup/LEIA-ME.md` (pasta só leitura). Nenhum dado removido.
+  - *Fonte:* conversa de 07/12/2026; `git diff`
+  - *Estado / como validar:* 2 métodos por arquivo contra a cópia anterior: todo hex, número, nome de função/arquivo e trecho em crase presente no novo; e lista de palavras que sumiram revisada à mão (só texto de navegação antigo e sinônimos). Links relativos conferidos (0 quebrados); `node ferramentas/checar-docs.js` OK

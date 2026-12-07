@@ -1,8 +1,15 @@
 # Scripts de análise do firmware original: índice
 
-Organizado em 2026-12-01; desde 04/12 os scripts ficam por setor do pedal (`dsp/`, `sistema/`, `decompilacao/`; mapa em `LEIA-ME.md`) e este índice fica em `decompilacao/`. Caminhos abaixo relativos a ``. Descrições tiradas do comentário no topo de cada script; onde não há comentário, ver a descoberta que o cita. Os caminhos de Ghidra, JDK e do `.up` nos scripts são do PC de Gabriel (`C:\Users\prest\...`).
+Onde está cada script de análise e para que serve.
+
+- **Organização:** desde 04/12 os scripts ficam por setor do pedal (`dsp/`, `sistema/`, `decompilacao/`; mapa no [`README.md`](../README.md)) e este índice fica em `decompilacao/` (organizado em 2026-12-01).
+- **Pastas:** relativas à raiz do repositório.
+- **Descrições:** tiradas do comentário no topo de cada script; onde não há comentário, ver a descoberta que o cita.
+- **Caminhos dentro dos scripts:** os de Ghidra, JDK e do `.up` são do PC de Gabriel (`C:\Users\prest\...`): ajuste para o seu.
+- **Uso dos scripts:** [`decompilacao-e-funcoes.md`](decompilacao-e-funcoes.md).
 
 ## Atuais (citados no estado atual ou usados por outro script/teste)
+
 | Script | Pasta | Para que serve |
 |---|---|---|
 | `BuildMap3.java` | `sistema/base/` | preScript Ghidra: mapa de memória completo do .up A (versão mais nova; `BuildMap.java` e `BuildMap2.java` foram para `uso-unico/`) |
@@ -26,11 +33,14 @@ Organizado em 2026-12-01; desde 04/12 os scripts ficam por setor do pedal (`dsp/
 | `usb-descritores.js` | `sistema/comunicacao/` | descritores USB numa imagem binária |
 
 ## `uso-unico/` (scripts de uma vez, citados só no registro)
+
 Movidos para `uso-unico/` (04/12) para manter a raiz limpa: `Adr`, `AmpF`, `AmpVal`, `Any`, `Biq`, `BuildMap`, `BuildMap2`, `Cmp`, `Cmp4`, `Dec3`, `Dif`, `Dsp`, `Dsp2`, `Early`, `Ent`, `Eq2`, `Ext`, `Ext2`, `Find`, `Fl`, `Fq`, `Free`, `Hi`, `Lit`, `Lit2`, `Low`, `Mid`, `Miss`, `MovW`, `Ovl3`-`Ovl7`, `Ptr2`, `Slice`, `Str`, `UpChk`, `UpDiff`, `Val`, `X`, `Y` (`.java`), além de `gh1.bat` e `rea-env.ps1`. Para saber o que cada um fez, buscar o nome em `docs/descobertas/`.
 
 ## `rascunhos/`
+
 27 scripts sem nenhuma citação no repositório (conferido em 01/12 por nome de arquivo, nome entre crases e uso por `-preScript`/`-postScript`). Movidos sem alteração; não usar sem ler.
 
 ## Outros arquivos e `saidas-texto/`
+
 - `decompilado-v6-nomeado-20261128.c`: **único decompilado válido** (~3 MB; buscar com Grep). Os antigos estão em `obsoletos/`.
 - `saidas-texto/`: `cubesuite-decompilado-1..8.txt`, `dsp-decompilado-20261127.txt`, `ins-*.txt`, `instrucoes-tratador-sysex-c49cb8.txt` e `somas16-up-por-bloco.txt` (saídas de análises citadas nas descobertas).

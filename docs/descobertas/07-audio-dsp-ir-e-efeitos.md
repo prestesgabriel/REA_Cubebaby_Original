@@ -1,6 +1,6 @@
 # 7. Cadeia de áudio, DSP, IR e efeitos
 
-> Registro de descobertas (parte do [FINDINGS](../../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [dsp/dsp.md](../../../dsp/dsp.md).
+> Registro de descobertas (parte do [FINDINGS](../FINDINGS.md), que tem as regras e o índice). Estado atual do assunto: [`dsp/dsp.md`](../../dsp/dsp.md) e o `.md` de cada bloco em `dsp/`. No Workspace: `firmware-novo/docs/motor-amp.md`, `firmware-novo/docs/perfis-de-amp.md`.
 
 - **27/11** · `VERIFICADO` · Formato do IR no .up: u32 1 + float ganho + 512 float32, 8 blocos em 0xC69000...0xC70000
   - *Fonte:* `Fl.java` (amostras múltiplas de 2^-15)
