@@ -1,7 +1,48 @@
 # Modulação (chorus e phaser)
 
-> Dividido em 07/12/2026 a partir de `docs/dsp-amps-ir-efeitos.md` (cada bloco ao lado do seu código). Antes: parte do `CLAUDE.md` movida em 29/11 (original em `backup\docs\pre-reorganizacao-20261129\CLAUDE.md`).
+Primeiro efeito do nó 0x13, logo depois do amp. O mesmo knob escolhe o tipo e a intensidade.
 
-## Parâmetros (RAM; temporários)
-- **Modulação** (estado+0x63C): +1 tipo (5 = chorus, 2 = phaser); +8 = 0x834CA4. Chorus: tabela 0xC4878C, 7 × (0,4; 8e-6..45e-6) → o knob de intensidade **só muda a velocidade do LFO** (incremento por amostra: ~0,4..2,2 Hz a 48 kHz; a unidade do incremento é SUPOSIÇÃO); 0,4 fixo (provável profundidade); +0x4C = 0,85 fixo (provável mistura/realimentação). Phaser: tabela 0xC48CC4, 7 × 1e-5..5e-5 (velocidade); fixos +0xC = 5000, +0x10 = 300, +0x14 = 3000 (provável faixa de frequência em Hz), +0x18 = 0,64 (provável realimentação).
-- [VERIFICADO no código, tabela de saltos lida nas 2 leituras de RAM (0x80C39C)] processadores de modulação: tipo 5 = chorus `FUN_00833754` (+4 forma do LFO, +8 profundidade, +0xC velocidade, +0x10 realimentação, +0x4C mistura); tipo 2 = phaser `FUN_0083343c` (+5 nº de etapas−1, +8 velocidade, +0xC 5000 = largura, +0x10/+0x14 = frequência mín./máx. do sweep, +0x18 = nível de saída).
+| | |
+|---|---|
+| **Código original** | `FUN_00833864` (escolhe o tipo); chorus `FUN_00833754`; phaser `FUN_0083343c` |
+| **Em C** | ainda não |
+
+## O knob
+
+No preset, byte 8 (0-15): **0-6 = chorus, 7-8 = desligado, 9-15 = phaser** (`sistema/presets/presets.md`). Nos dois tipos, **o knob só muda a velocidade do LFO**; o resto é fixo.
+
+## Parâmetros (estado + 0x63C; na RAM, temporários)
+
+Processadores confirmados pela tabela de saltos [VERIFICADO no código; tabela lida nas 2 leituras de RAM, 0x80C39C].
+
+| Posição | Campo |
+|---|---|
+| +1 | tipo: **5 = chorus**, **2 = phaser** |
+| +8 | 0x834CA4 |
+
+### Chorus (tipo 5, `FUN_00833754`)
+
+| Posição | Campo | Valor |
+|---|---|---|
+| +4 | forma do LFO | |
+| +8 | profundidade | **0,4 fixo** |
+| +0xC | velocidade | tabela 0xC4878C: 7 valores de 8e-6 a 45e-6 (~0,4 a 2,2 Hz a 48 kHz; a unidade do incremento é SUPOSIÇÃO) |
+| +0x10 | realimentação | |
+| +0x4C | mistura | **0,85 fixo** |
+
+### Phaser (tipo 2, `FUN_0083343c`)
+
+| Posição | Campo | Valor |
+|---|---|---|
+| +5 | nº de etapas − 1 | |
+| +8 | velocidade | tabela 0xC48CC4: 7 valores de 1e-5 a 5e-5 |
+| +0xC | largura | **5000 fixo** |
+| +0x10 / +0x14 | frequência mínima / máxima do sweep | **300 / 3000 fixo** (provável faixa em Hz) |
+| +0x18 | nível de saída | **0,64 fixo** (antes se supunha realimentação) |
+
+## Próximo passo
+
+Reescrever em C pelo mesmo método do delay e do reverb: instruções de máquina → C → teste bit a bit no emulador ARM.
+
+---
+*Origem: dividido em 07/12/2026 a partir de `docs/dsp-amps-ir-efeitos.md`; antes, parte do `CLAUDE.md` movida em 29/11 (original em `backup/docs/pre-reorganizacao-20261129/CLAUDE.md`).*
