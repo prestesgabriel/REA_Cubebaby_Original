@@ -28,20 +28,33 @@ Boot, USB, SysEx e Bluetooth ficam como o original, só estudados.
 ## Organização
 
 ```
-dsp/amp/              amps: AmpChk, AmpRun, AmpSim, AmpRender (referência Java, igual ao original amostra por amostra)
-  relatorios/         amps-cube-baby.html e amps-dados.json (dados dos 9 amps)
-sistema/base/         mapa de memória e boot: BuildMap3, AddRom, AddRomFuncs, ApplyNames, BootChk, Crc, Crc2, Cifra, MkRam1;
-                      RAM e CPU: RamCmp, CycleCount, ram-sobras.js, pilha-estatica.js + pilha/, perifericos.py
-sistema/presets/      Dec.java (banco de presets), Log.java (log do setor 0x72000)
-sistema/comunicacao/  UpTool.java (setores de amp/IR no .up), usb-descritores.js
-decompilacao/         decompilado-v6-nomeado-20261128.c (único válido; ~3 MB, buscar com grep), scripts gerais do Ghidra
-                      (DecompAll, DspReport2, ListIns2, FuncSig, SigCmp), saidas-texto/, uso-unico/, rascunhos/, obsoletos/
-fabrica/              firmwares A, B e C da fabricante (.up), manual em PDF e comparacao-abc/
-backup/               dumps do pedal real: flash 512 KB, ROM, RAM, leituras SysEx (só leitura)
-docs/                 estado atual por assunto; docs/descobertas/ = registro datado de cada descoberta
-gravacao-teste/       roteiro e arquivos do primeiro ciclo de gravação (28/11/2026)
-ferramentas/          checar-docs.js (limites de tamanho dos .md)
+REA_Cubebaby_Original/
+├── decompilacao/     código decompilado e scripts do Ghidra
+├── dsp/
+│   └── amp/          os 9 amps
+├── sistema/
+│   ├── base/         memória, boot, CPU e RAM
+│   ├── presets/      banco de presets
+│   └── comunicacao/  USB e arquivos .up
+├── fabrica/          firmwares da fabricante
+├── backup/           dumps do pedal real
+├── docs/             documentação e registro de descobertas
+├── gravacao-teste/   primeiro ciclo de gravação
+└── ferramentas/      verificador da documentação
 ```
+
+| Pasta | O que tem |
+|---|---|
+| `decompilacao/` | **`decompilado-v6-nomeado-20261128.c`**, o único decompilado válido (~3 MB, buscar com grep). Scripts do Ghidra: `DecompAll`, `DspReport2`, `ListIns2`, `FuncSig`, `SigCmp`. Subpastas `saidas-texto/`, `uso-unico/`, `rascunhos/` e `obsoletos/` (endereços errados, não usar) |
+| `dsp/amp/` | `AmpRender.java` (referência, igual ao original amostra por amostra), `AmpSim`, `AmpRun`, `AmpChk`. Em `relatorios/`, os dados dos 9 amps (`amps-dados.json`) |
+| `sistema/base/` | Mapa de memória e boot: `BuildMap3`, `AddRom`, `AddRomFuncs`, `ApplyNames`, `BootChk`, `Crc`, `Crc2`, `Cifra`, `MkRam1`. CPU e RAM: `RamCmp`, `CycleCount`, `ram-sobras.js`, `pilha-estatica.js`, `perifericos.py` |
+| `sistema/presets/` | `Dec.java` (banco de presets) e `Log.java` (log do setor `0x72000`) |
+| `sistema/comunicacao/` | `UpTool.java` (setores de amp e IR no `.up`) e `usb-descritores.js` |
+| `fabrica/` | Firmwares A, B e C (`.up`), manual em PDF e `comparacao-abc/` |
+| `backup/` | Flash de 512 KB, ROM, RAM e leituras SysEx do pedal real. **Só leitura** |
+| `docs/` | Um documento por assunto. Em `docs/descobertas/`, o registro datado de cada descoberta |
+| `gravacao-teste/` | Roteiro e arquivos do primeiro ciclo de gravação (28/11/2026) |
+| `ferramentas/` | `checar-docs.js`, que confere o tamanho dos `.md` |
 
 - **O que cada script faz:** [`decompilacao/LEIA-ME.md`](decompilacao/LEIA-ME.md).
 - **Blocos novos** ganham pasta própria quando o primeiro arquivo chegar: `dsp/delay/`, `dsp/reverb/`, `dsp/modulacao/`, `dsp/ir/` e `sistema/controles/`.
